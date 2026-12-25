@@ -1,0 +1,829 @@
+{
+ "plan_id": "EXTERNAL-CICIoMT2024-v2",
+ "version": "2.1",
+ "date": "2026-12-19",
+ "status": "FROZEN v2.0, NOT EXECUTED. External scoring requires configs/EXTERNAL_APPROVAL.json containing this file's sha256.",
+ "title": "Federated IoT Intrusion Detection under Capture Shift: Robust Aggregation and Calibrated Novelty Reporting",
+ "design": "Cross-dataset transfer: every model is trained exclusively on CICIoT2023 (same fit/val/cal/seen partitions as the Phase V confirmation; reserved CICIoT2023 test rows unused) with the frozen 35-feature transfer schema, and scored once on the official CICIoMT2024 test split. No scaler, threshold, bank or hyper-parameter is fitted on CICIoMT2024; the CICIoMT2024 train split is never loaded.",
+ "deviation_from_EXTERNAL_EVALUATION_PROTOCOL_md": "The earlier draft made within-CICIoMT2024 replication (E1, training on the CICIoMT2024 train split) primary. Per the Phase VI instruction to train exclusively on CICIoT2023, E1 is removed and cross-dataset transfer (formerly descriptive E2) becomes the primary, hypothesis-tested analysis. Reason recorded before any CICIoMT2024 scoring. Also: the official CICIoMT2024 train/test files are halves of the same captures (e.g. Benign_train/Benign_test), so E1 would not have been capture-independent.",
+ "dev_cache": "data_manifests/exec_cache_dev_seen/known_roles.pkl",
+ "seen_holdout": "data_manifests/ciciot2023_grouped_dev_seen/seen_holdout.csv.gz",
+ "fixed_config": {
+  "rho": 0.05,
+  "scenario": "noniid_drift",
+  "class_balance": true,
+  "hidden": [
+   32
+  ],
+  "xi": 0.2,
+  "exponent": 1.0,
+  "score_mode": "prototype"
+ },
+ "arms": {
+  "V2": [
+   "--clip-mode",
+   "median",
+   "--reference-mode",
+   "geomedian_ema",
+   "--shift-mode",
+   "off"
+  ],
+  "V1_full": [],
+  "SC_matched": [
+   "--ablation",
+   "sample-count",
+   "--shift-mode",
+   "off"
+  ],
+  "SC_clipmedian": [
+   "--ablation",
+   "sample-count",
+   "--clip-mode",
+   "median",
+   "--shift-mode",
+   "off"
+  ],
+  "FedAvg": [
+   "--ablation",
+   "fedavg"
+  ],
+  "RA_geomedian": [
+   "--ablation",
+   "sample-count",
+   "--shift-mode",
+   "off",
+   "--aggregator",
+   "geomedian"
+  ],
+  "Central": [
+   "--reference",
+   "central"
+  ]
+ },
+ "clean_only_arms": [
+  "Central"
+ ],
+ "scenarios": {
+  "clean_K4_8x60": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 60,
+   "flags": [],
+   "attack": false,
+   "attackers": 0
+  },
+  "clean_K4_8x15": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [],
+   "attack": false,
+   "attackers": 0
+  },
+  "clean_K8_8x15": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [],
+   "attack": false,
+   "attackers": 0
+  },
+  "rev_x1_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-1"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "rev_x3_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "rev_x5_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-5"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "att1of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "1"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "att2of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "2"
+   ],
+   "attack": true,
+   "attackers": 2
+  },
+  "att3of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "3"
+   ],
+   "attack": true,
+   "attackers": 3
+  },
+  "att4of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "4"
+   ],
+   "attack": true,
+   "attackers": 4
+  },
+  "dir01_clean_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--allocation",
+    "dirichlet",
+    "--alpha",
+    "0.1",
+    "--repair",
+    "random_donor"
+   ],
+   "attack": false,
+   "attackers": 0
+  },
+  "dir01_x3_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--allocation",
+    "dirichlet",
+    "--alpha",
+    "0.1",
+    "--repair",
+    "random_donor",
+    "--update-scale",
+    "-3"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "part05_clean_K8": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--participation",
+    "0.5"
+   ],
+   "attack": false,
+   "attackers": 0
+  },
+  "part05_x3_K8": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--participation",
+    "0.5",
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "1"
+   ],
+   "attack": true,
+   "attackers": 1
+  }
+ },
+ "pipeline_scenarios": [
+  "clean_K4_8x60"
+ ],
+ "pipelines": {
+  "k": 10,
+  "rho": 0.05,
+  "attribution_target": 0.8,
+  "definition": "As FINAL_ALGORITHM_SPEC.md F and R, with the 35-feature schema. Banks, tau_nov (CICIoT2023 seen_cal, per client) and tau_att (CICIoT2023 cal) come from CICIoT2023 only. Each external row is owned by a client drawn uniformly at random (seed+999), independent of its label."
+ },
+ "label_mapping": {
+  "source": "configs/label_mapping.json (ciciomt2024 rules; status FINAL: all 72 files map, file-name split = folder)",
+  "known_families_present": [
+   "Benign",
+   "DDoS",
+   "DoS",
+   "Recon"
+  ],
+  "absent": [
+   "Mirai"
+  ],
+  "primary_unknown": "MQTT (never inspected)",
+  "secondary_unknown": "Spoofing (ARP_Spoofing; concept previously inspected in CICIoT2023; 1,744 test rows)",
+  "supported_known_families": {
+   "families": [
+    "Benign",
+    "DDoS",
+    "DoS",
+    "Recon"
+   ],
+   "use": "f1_known over DDoS, DoS, Recon (Benign reported separately); X5 pool = all rows of these four families"
+  },
+  "mirai": "Known to the CICIoT2023-trained models but absent from CICIoMT2024: no Mirai endpoint; any Mirai prediction on a CICIoMT2024 row counts as a closed-set error.",
+  "spoofing": "Not a training class (excluded from CICIoT2023 development as an unknown family); secondary unknown, reported as novelty-flag rate only, outside f1_known and outside the X5 known pool; labelled concept previously inspected.",
+  "mqtt": "Primary unknown, never inspected. X4 measures MQTT novelty-flagging sensitivity (share of MQTT rows flagged novel), not reliable unknown-family identification; attribution of flagged MQTT rows to a known family is reported as a secondary count, never as identification."
+ },
+ "evaluation": {
+  "f1_known": "mean of per-family F1 (one-vs-rest) over DDoS, DoS, Recon on CICIoMT2024 test rows of those families",
+  "per_file": "closed-set recall per test file (each file = one capture half)",
+  "benign": "Benign_test (single capture half; no independent benign claim)"
+ },
+ "statistical_analysis_plan": {
+  "alpha_familywise": 0.05,
+  "correction": "Holm over X1-X5 (one-sided t p-values); sign-flip reported",
+  "unit": "training seed (n=20)",
+  "missing": "worst case as Phase V",
+  "primary_hypotheses": {
+   "X1": {
+    "statement": "Transfer non-inferiority: mean_seed[f1_known(V2) - f1_known(V1_full)] > -0.02 in clean_K4_8x60",
+    "type": "paired_difference",
+    "metric": "f1_known",
+    "arm": "V2",
+    "comparator": "V1_full",
+    "scenarios": [
+     "clean_K4_8x60"
+    ],
+    "null_value": -0.02,
+    "alternative": "greater"
+   },
+   "X2": {
+    "statement": "Transfer robustness vs V1: per-seed attack-grid mean of f1_known(V2) - f1_known(V1_full) > 0",
+    "type": "paired_difference",
+    "metric": "f1_known",
+    "arm": "V2",
+    "comparator": "V1_full",
+    "scenarios": [
+     "rev_x1_K4",
+     "rev_x3_K4",
+     "rev_x5_K4",
+     "att1of8_x3",
+     "att2of8_x3",
+     "att3of8_x3",
+     "att4of8_x3"
+    ],
+    "null_value": 0.0,
+    "alternative": "greater"
+   },
+   "X3": {
+    "statement": "Transfer contribution beyond clipping: per-seed attack-grid mean of f1_known(V2) - f1_known(SC_clipmedian) > 0",
+    "type": "paired_difference",
+    "metric": "f1_known",
+    "arm": "V2",
+    "comparator": "SC_clipmedian",
+    "scenarios": [
+     "rev_x1_K4",
+     "rev_x3_K4",
+     "rev_x5_K4",
+     "att1of8_x3",
+     "att2of8_x3",
+     "att3of8_x3",
+     "att4of8_x3"
+    ],
+    "null_value": 0.0,
+    "alternative": "greater"
+   },
+   "X4": {
+    "statement": "MQTT novelty-flagging sensitivity: mean_seed share of MQTT rows flagged novel by F (V2) > 0.50 in clean_K4_8x60 (not unknown-family identification)",
+    "type": "one_sample",
+    "metric": "F_tpr_novel",
+    "arm": "V2",
+    "scenarios": [
+     "clean_K4_8x60"
+    ],
+    "null_value": 0.5,
+    "alternative": "greater",
+    "worst_case_if_missing": 0.0
+   },
+   "X5": {
+    "statement": "Calibration transfer, pooled: mean_seed share of CICIoMT2024 known-family rows (Benign, DDoS, DoS, Recon) flagged novel by F (V2) < 0.10 in clean_K4_8x60; per-family rates and the unweighted family mean are reported alongside",
+    "type": "one_sample",
+    "metric": "F_fpr_known_ext",
+    "arm": "V2",
+    "scenarios": [
+     "clean_K4_8x60"
+    ],
+    "null_value": 0.1,
+    "alternative": "less",
+    "worst_case_if_missing": 1.0
+   }
+  },
+  "secondary": [
+   "per-family novelty-flag rates (Benign, DDoS, DoS, Recon) and unweighted family mean of X5 (F_fpr_known_ext_macro), all arms",
+   "per-family F1 and per-file recall for all arms and scenarios",
+   "Benign closed-set misclassification",
+   "F/R novel rate per known family; AUROC MQTT vs known; Spoofing TPR (labelled concept previously inspected)",
+   "attribution coverage and selective accuracy on known-family rows flagged novel, with undefined counts",
+   "R pipeline X4/X5 analogues (aggregation-independent, outside the Holm family)",
+   "exploratory: V2 vs RA_geomedian (descriptive only)"
+  ]
+ },
+ "claims_policy": "Results are conditional on one external testbed and on the CICIoT2023 training partition; seed CIs reflect training variability only. Failure of transfer is reported, not explained away; no claim of general robustness.",
+ "modes": {
+  "rehearsal": {
+   "purpose": "DEVELOPMENT ONLY: code validation with a CICIoT2023 stand-in external set; not evidence",
+   "seeds": [
+    42,
+    43
+   ],
+   "data_args": [
+    "--prepared-cache",
+    "data_manifests/exec_cache_dev_seen",
+    "--manifest",
+    "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv",
+    "--development",
+    "--schema",
+    "configs/feature_schema_transfer_primary26.json"
+   ],
+   "output_dir": "runs/phase6/rehearsal",
+   "ext_cache": "data_manifests/exec_cache_dev_seen/known_roles.pkl",
+   "ext_roles": [
+    "val",
+    "dev_unknown"
+   ],
+   "known_attack_families": [
+    "DDoS",
+    "DoS",
+    "Mirai",
+    "Recon"
+   ],
+   "novel_family": "BruteForce",
+   "schema_features": [
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IPv",
+    "LLC",
+    "Min",
+    "Max",
+    "AVG",
+    "Std"
+   ]
+  },
+  "external": {
+   "purpose": "single external execution after approval",
+   "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019
+   ],
+   "data_args": [
+    "--prepared-cache",
+    "data_manifests/exec_cache_dev_seen",
+    "--manifest",
+    "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv",
+    "--development",
+    "--schema",
+    "configs/feature_schema_transfer_primary26.json"
+   ],
+   "output_dir": "runs/external",
+   "ext_cache": "data_manifests/exec_cache_ciciomt2024_test_v2/test.pkl",
+   "known_attack_families": [
+    "DDoS",
+    "DoS",
+    "Recon"
+   ],
+   "novel_family": "MQTT",
+   "secondary_novel_family": "Spoofing",
+   "schema_features": [
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IPv",
+    "LLC",
+    "Min",
+    "Max",
+    "AVG",
+    "Std"
+   ]
+  },
+  "rehearsal_sens": {
+   "purpose": "DEVELOPMENT ONLY: code validation with a CICIoT2023 stand-in external set; not evidence",
+   "seeds": [
+    42,
+    43
+   ],
+   "data_args": [
+    "--prepared-cache",
+    "data_manifests/exec_cache_dev_seen",
+    "--manifest",
+    "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv",
+    "--development",
+    "--schema",
+    "configs/feature_schema_transfer_sens34.json"
+   ],
+   "output_dir": "runs/phase6/rehearsal_sens",
+   "ext_cache": "data_manifests/exec_cache_dev_seen/known_roles.pkl",
+   "ext_roles": [
+    "val",
+    "dev_unknown"
+   ],
+   "known_attack_families": [
+    "DDoS",
+    "DoS",
+    "Mirai",
+    "Recon"
+   ],
+   "novel_family": "BruteForce",
+   "schema_features": [
+    "Header_Length",
+    "Protocol Type",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IPv",
+    "LLC",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "Variance"
+   ],
+   "arms_subset": [
+    "V2",
+    "V1_full",
+    "SC_clipmedian"
+   ],
+   "scenarios_subset": [
+    "clean_K4_8x60",
+    "rev_x1_K4",
+    "rev_x3_K4",
+    "rev_x5_K4",
+    "att1of8_x3",
+    "att2of8_x3",
+    "att3of8_x3",
+    "att4of8_x3"
+   ]
+  },
+  "external_sens": {
+   "purpose": "predefined descriptive sensitivity analysis (34 features)",
+   "seeds": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019
+   ],
+   "data_args": [
+    "--prepared-cache",
+    "data_manifests/exec_cache_dev_seen",
+    "--manifest",
+    "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv",
+    "--development",
+    "--schema",
+    "configs/feature_schema_transfer_sens34.json"
+   ],
+   "output_dir": "runs/external_sens",
+   "ext_cache": "data_manifests/exec_cache_ciciomt2024_test_v2/test.pkl",
+   "known_attack_families": [
+    "DDoS",
+    "DoS",
+    "Recon"
+   ],
+   "novel_family": "MQTT",
+   "secondary_novel_family": "Spoofing",
+   "schema_features": [
+    "Header_Length",
+    "Protocol Type",
+    "Rate",
+    "fin_flag_number",
+    "syn_flag_number",
+    "rst_flag_number",
+    "psh_flag_number",
+    "ack_flag_number",
+    "ece_flag_number",
+    "cwr_flag_number",
+    "ack_count",
+    "syn_count",
+    "fin_count",
+    "rst_count",
+    "HTTP",
+    "HTTPS",
+    "DNS",
+    "Telnet",
+    "SMTP",
+    "SSH",
+    "IRC",
+    "TCP",
+    "UDP",
+    "DHCP",
+    "ARP",
+    "ICMP",
+    "IPv",
+    "LLC",
+    "Min",
+    "Max",
+    "AVG",
+    "Std",
+    "Tot size",
+    "Variance"
+   ],
+   "arms_subset": [
+    "V2",
+    "V1_full",
+    "SC_clipmedian"
+   ],
+   "scenarios_subset": [
+    "clean_K4_8x60",
+    "rev_x1_K4",
+    "rev_x3_K4",
+    "rev_x5_K4",
+    "att1of8_x3",
+    "att2of8_x3",
+    "att3of8_x3",
+    "att4of8_x3"
+   ]
+  }
+ },
+ "execution": {
+  "train_workers": 8,
+  "score_workers": 4,
+  "OMP_NUM_THREADS": 1,
+  "training_runs_primary": 1760,
+  "training_runs_sensitivity": 480,
+  "pipeline_runs_primary": 140,
+  "pipeline_runs_sensitivity": 60,
+  "schedule": "concurrent: primary (external) and sensitivity (external_sens) run as separate processes with separate output directories, run IDs, locks and failure lists; immutable caches are read-only",
+  "sensitivity_concurrent": {
+   "train_workers": 4,
+   "score_workers": 3,
+   "min_free_gb": 2.5
+  },
+  "min_free_gb": 2.5,
+  "memory_gate": "a scoring task is submitted only while available RAM >= min_free_gb (at least one always runs); results returned in input order",
+  "primary_note": "the primary run started under runner v2.0 (identical score_run; ungated ProcessPoolExecutor.map with 4 workers) and is not restarted"
+ },
+ "freeze": {
+  "code_sha256": {
+   "fedopenid/__init__.py": "f92496bc8f169d772ed282af44355011c54f4316e8856fe18087e73006660476",
+   "fedopenid/aggregation.py": "469248c9cfda379e490f6a2bdf535c9f5643f108154539b2e011e26ace15af38",
+   "fedopenid/allocation.py": "cac7907c30f8a401804dd48ac9e8729df8d05d3ba2eae5e3fc72a1a5ed91def3",
+   "fedopenid/artifacts.py": "5ba1ac4ebe52e0f53cba533b56e6319d6b97998085dc157cb62c9f1607f50f6e",
+   "fedopenid/components.py": "2160d636cd499e19e0c0ce5d2feea7b78586f029754049356a139ee69259737b",
+   "fedopenid/data/__init__.py": "743ba7eb366391fc2ccfa84266556f094533412b0d604e71cb1586e467615dad",
+   "fedopenid/data/ciciomt2024.py": "554d0a0241dd7770d5852334b86c6fc34a000413a477b32ae193b0684052ae29",
+   "fedopenid/data/ciciot2023.py": "05f806bc5966d58c10cfed24567f7fc6a737ca194cf15c08fc98a187201741aa",
+   "fedopenid/diagnostics.py": "463325fa4facbca93690a255f6f43bbcee729052d7e9321063202aa5dd50efd4",
+   "fedopenid/drift.py": "1924a4924ab64dfa3d4fddb7b37c90e3b2a0ad97dfbf1e875832cca40f51ac47",
+   "fedopenid/evaluation.py": "80717c3145d77a62f46046a93e55d55642ce862bdcaae0eebdd17840690f082a",
+   "fedopenid/hashing.py": "3c9b95e644445297b4017d311cc8c5d87581fd65bdb9d794d3f65e86db6da0f7",
+   "fedopenid/model.py": "ee2da01151ca164d921ba4e2d70f0dda1a46384571ece5da911158a1a9417d15",
+   "fedopenid/preprocessing.py": "540e406a29595a23b1ab2b77b8c3ff790d0df62ff5a8f31f6368204a78b5a092",
+   "fedopenid/provenance.py": "322398d2b102eb2f6b5d147fed5d851bcac725cc7e23c628c6cc369fa416cf66",
+   "fedopenid/schema.py": "cece346e41c2a4d7a35d43d3782414b79a7afe01af745c4fe409ac824169fbd1",
+   "fedopenid/scoring.py": "46c87933a3c3668f8d95ee3b2c1e52ce61438a925416aae410fac67472e98dfc",
+   "fedopenid/simulation.py": "3a2ed14237416bc49449329789b6494503750b04508f0bc0127a367aad7a8107",
+   "scripts/train_federated.py": "1faa91692d50ff7be8958acc456e6ee753c1760f840bcf19acf07a60cd932ffc",
+   "scripts/phase4_confirmation.py": "f9314f4714eebf1ffe420db818807c56c5ce95837e442abbbfef8a27027a9cc7",
+   "scripts/phase4_make_seen_split.py": "008c671a8c46b29d9bfb5a6262dae8de57eb6690951b73b25106973d5c15f973",
+   "scripts/phase5_build_reserved_manifest.py": "92ff55981ad161af396f632e66cb707c7db2b299a1f2beb85ed43dc44a5b1352",
+   "scripts/phase5_reserved_flags.py": "65bcc22e786a76fbd1d2485da10cb7b36c45332a3d42d0f3b3b5f7c81909be61",
+   "scripts/build_grouped_manifest.py": "8f84a27a50e133e78052b6e095cd474045af11c88e252868941df6125a1baa42",
+   "scripts/phase5_build_exec_cache.py": "42a5879bd55cf1ece30fd947ff450061da5f339020871b659589aff64bb4e262",
+   "scripts/phase5_exec_equivalence.py": "a9fdc2efa971da2500484ea43e040b20d1fa381566e6ff084a2553654817afcd",
+   "scripts/phase6_external.py": "88e1b1a25683088aed592d1f840162ff4e9889e88856dfecff17fb8d8566d762",
+   "scripts/phase6_prepare_external.py": "0e47e1faee2e1ed6c8ffc4c59fb6af7819cc6b80cb14ac5c770501b5ba812d04",
+   "scripts/phase6_prepare_external_v2.py": "57d52f83b4756c62d87d1155e7f7194106ddd53c35afadbaca78a687dbaa5b44",
+   "scripts/phase6_monitor.py": "6d3dfc2febf911725b197bea4ecf10c8b3f02090e27e5287cd0a4f07d6b4b9e2"
+  },
+  "data_sha256": {
+   "configs/label_mapping.json": "24d1db468d2e11bdd2ad5c7bfcf9d41d4970069720cdec0d0569037c968d9824",
+   "data_manifests/ciciomt2024/inventory.csv": "4677e044170561fb7e265c39af091def2ead5878c2c2481d25414f81605f2ee0",
+   "data_manifests/ciciomt2024/source_sha256.json": "421da834a94ea63377bb4a7e284d24efef7b4df28d1a86910fa3a04b394770b9",
+   "data_manifests/exec_cache_dev_seen/known_roles.pkl": "5cee1ed6ebe0d2683f065da40d78c9bba5dbbc87346ff73d43a2c85a21735021",
+   "data_manifests/exec_cache_dev_seen/cache_metadata.json": "537b86de16f515470e426a1e914cc7737692c5c5b1982e5ef8b11b4165931df0",
+   "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv": "27f2c50867d71a2f83e5ff93184898ab6d9e77f6c2c0a04ce64f38da1d6d3d93",
+   "data_manifests/ciciot2023_grouped_dev_seen/seen_holdout.csv.gz": "122738f92826ad739b0cdc090448b07330799196beb86f167e0db9f3807e5b7b",
+   "configs/feature_schema_transfer_primary26.json": "3b831e8fda664db352b0dbf9d141c4fc7cac690a4a72700665d5e539104069db",
+   "configs/feature_schema_transfer_sens34.json": "9ff7a413c49fd3a7dce14218f486fb16833fe210846d046043f375c3e5a83f6b",
+   "configs/feature_harmonization_v2.csv": "2d8a606f0072dc75fb33ec4506e0520d36d5001eda5e919f9cd8d1cd6bc9124d",
+   "data_manifests/exec_cache_ciciomt2024_test_v2/test.pkl": "3fce1d728a206793df98f717ebed7498ef4b55923ddd07150cbde9d0c6ac0dc5",
+   "data_manifests/exec_cache_ciciomt2024_test_v2/cache_metadata.json": "c42e8e173d998354b98e54771b4316457a9f1082186e4d3ea3b986ac23430de8"
+  }
+ },
+ "change_log": [
+  {
+   "version": "2.0",
+   "date": "2026-12-19",
+   "before_any_external_scoring": true,
+   "approved_by_user": "cross-dataset transfer primary; harmonization correction requested",
+   "change": "Feature harmonization corrected to the published definition audit: DEF-DIFF Tot sum/IAT/Number excluded; primary schema = 26 audit-CONSISTENT internal features; 8 UNVERIFIED features only in a predefined descriptive sensitivity analysis (34 features; V2, V1_full, SC_clipmedian; clean_K4_8x60 + attack grid). CICIoMT2024 test cache rebuilt (v2, 34 features). X4 reinterpreted as MQTT novelty-flagging sensitivity; X5 pooled with per-family rates and family mean reported; supported known families, Spoofing and Mirai treatment made explicit. X1-X5 structure, paired seeds, arms, baselines and Holm unchanged. Engine integrity-check fix found by the v2 rehearsal: train_federated.py re-read predictions.csv with the lossy default float parser, so near-tied AUPRC differed by ~1e-6 from the exact in-memory value (29/176 runs aborted on a false protocol-check failure); it now parses round-trip exact. No model, metric or output changes. Runner scores only runs whose engine protocol checks all pass."
+  },
+  {
+   "version": "2.1",
+   "date": "2026-12-19",
+   "execution_only": true,
+   "approved_by_user": true,
+   "before_any_external_result_inspection": true,
+   "change": "Execution-only concurrent scheduling: sensitivity analysis runs alongside the primary in its own process; memory-gated scoring submission (min free RAM 2.5 GB); per-analysis runner lock and completed-analysis no-op; CLI worker overrides; read-only monitor for both analyses. score_run, models, seeds, data, preprocessing, calibration, thresholds, hypotheses and statistics unchanged. Equivalence on the development fixture (rehearsal_sens, 48 runs): see runs/phase6/rehearsal_sens/v2.1_equivalence.json."
+  }
+ ],
+ "feature_harmonization": {
+  "evidence": "Eltaief 2026, Discover Internet of Things 6:298, doi:10.1007/s43926-026-00582-6 (Sect. 4.7.1; Suppl. Table S4, Sect. S8): of 39 CICIoT2023 features, 28 CONSISTENT, 8 UNVERIFIED, 3 DEF-DIFF; equal names do not establish equivalence.",
+  "excluded_def_diff": [
+   "Tot sum",
+   "IAT",
+   "Number"
+  ],
+  "primary_schema": "configs/feature_schema_transfer_primary26.json",
+  "primary_features": [
+   "fin_flag_number",
+   "syn_flag_number",
+   "rst_flag_number",
+   "psh_flag_number",
+   "ack_flag_number",
+   "ece_flag_number",
+   "cwr_flag_number",
+   "ack_count",
+   "HTTP",
+   "HTTPS",
+   "DNS",
+   "Telnet",
+   "SMTP",
+   "SSH",
+   "IRC",
+   "TCP",
+   "UDP",
+   "DHCP",
+   "ARP",
+   "ICMP",
+   "IPv",
+   "LLC",
+   "Min",
+   "Max",
+   "AVG",
+   "Std"
+  ],
+  "sensitivity_schema": "configs/feature_schema_transfer_sens34.json",
+  "sensitivity_only_unverified": [
+   "Header_Length",
+   "Protocol Type",
+   "Rate",
+   "syn_count",
+   "fin_count",
+   "rst_count",
+   "Tot size",
+   "Variance"
+  ],
+  "not_added": {
+   "Time_To_Live": "CONSISTENT (CICIoMT2024 Duration) but outside the confirmed 37-feature input space; needs a rename; topology/OS-dependent",
+   "IGMP": "CONSISTENT but outside the confirmed input space"
+  },
+  "table": "configs/feature_harmonization_v2.csv",
+  "note": "CICIoMT2024 feature values were not inspected by this project; classification taken from the published audit."
+ },
+ "sensitivity_analysis": {
+  "predefined": true,
+  "descriptive_only": true,
+  "schema": "configs/feature_schema_transfer_sens34.json",
+  "justification": "The 8 UNVERIFIED features include some of the most informative CICIoT2023 features (Header_Length, Rate, Protocol Type); the audit did not show them to differ, only failed to verify them. Repeating the hypothesis-relevant comparisons with them shows whether conclusions depend on their exclusion.",
+  "arms": [
+   "V2",
+   "V1_full",
+   "SC_clipmedian"
+  ],
+  "scenarios": [
+   "clean_K4_8x60",
+   "rev_x1_K4",
+   "rev_x3_K4",
+   "rev_x5_K4",
+   "att1of8_x3",
+   "att2of8_x3",
+   "att3of8_x3",
+   "att4of8_x3"
+  ],
+  "seeds": "2000-2019 (paired with primary)",
+  "analysis": "X1-X5 statistics computed descriptively (no Holm family, no claims); differences to the primary reported"
+ }
+}

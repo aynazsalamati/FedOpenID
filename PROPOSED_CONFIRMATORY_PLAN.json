@@ -1,0 +1,56 @@
+{
+ "plan_id": "FEDOPENID_V2_CONFIRMATORY_PROPOSAL",
+ "status": "PROPOSED - NOT EXECUTED. Requires explicit approval; must be frozen (sha256 committed) before any reserved data are loaded.",
+ "date": "2026-12-19",
+ "code_freeze": {
+  "branch": "v2-dev",
+  "requirement": "tag the exact commit as v2.0-candidate before execution; the V2 primary configuration is fixed as clip_mode=median, clip_median_mult=1, reference_mode=geomedian_ema, shift_mode=off, all other parameters as V1 (xi=0.2, nu=1, q_min=0.1, beta_r=0.2, beta_m=0.9, rho=0.05, hidden=32, prototype scorer)",
+  "no_further_tuning": "No hyperparameter, scorer, threshold rule or architecture change after the freeze."
+ },
+ "scope_split": {
+  "part_A_aggregation_confirmation": "Confirms the robustness/clean-cost properties of the V2 aggregation rule. Feasible on CICIoT2023 reserved capture groups (known classes only).",
+  "part_B_open_set_confirmation": "NOT RECOMMENDED for execution in the current form. Phase III-B found no candidate scorer with meaningful grouped-split open-set performance (OPEN_SET_FAILURE_ANALYSIS.md); confirming a null is not useful, and CICIoT2023 contains no untouched unknown family (BruteForce was used in development; Web and Spoofing were inspected in earlier phases). A redesigned representation must first pass a new development stage; open-set confirmation then requires an EXTERNAL dataset with families never inspected (e.g. CICIoMT2024 under its own frozen mapping)."
+ },
+ "data": {
+  "reserved_capture_groups_CICIoT2023": {
+   "DDoS": ["DDoS-HTTP_Flood", "DDoS-SynonymousIP_Flood"],
+   "Recon": ["Recon-HostDiscovery"],
+   "Benign": ["Benign_Final/BenignTraffic.pcap.csv (segment of the single Benign capture: NOT capture-independent)"],
+   "DoS": "no reserved group (only 4 fine labels; all used in development roles)",
+   "Mirai": "no reserved group (3 fine labels; all used in development roles)"
+  },
+  "independence_statement": "Only the DDoS and Recon reserved groups are capture-independent of development data. Benign exists as a single capture split into segments, so Benign results on reserved data are within-capture and must be labelled non-independent. DoS and Mirai cannot be confirmed on held-out captures in CICIoT2023.",
+  "training_roles": "Models are trained on the development train+val roles (fixed allocation as in configs/grouped_dev_protocol.json); calibration uses the development cal role only; reserved groups are used only for scoring.",
+  "external": "For any generalisation claim, a second dataset with a frozen label mapping and its own grouped protocol is required; not part of this proposal's execution scope."
+ },
+ "design": {
+  "seeds": "20 paired seeds (1000..1019), each defining client allocation, initialisation and batch order; identical across arms",
+  "seed_caveat": "Repeated seeds on the same split quantify training variability only. They are NOT independent external confirmation and must not be reported as such.",
+  "budget": "K=4, 8 rounds x 60 local steps (primary); K=8, 8 x 15 for attacker-fraction endpoints",
+  "arms": {"V2_primary": "frozen V2", "V1_full": "tag v1.0-phase2", "SC_matched": "sample-count, fixed clip R=1, no alarm", "RA_geomedian": "unweighted geometric median (Pillutla et al.)", "RA_trimmed25": "trimmed mean beta=0.25 (Yin et al.)"},
+  "scenarios": {"clean_K4": [], "reversed_x3_K4": ["--update-scale", "-3"], "attackers_2of8_x3": ["--clients", "8", "--update-scale", "-3", "--attack-clients", "2"], "dirichlet_0.1_clean_K4": ["--allocation", "dirichlet", "--alpha", "0.1", "--repair", "random_donor"]}
+ },
+ "endpoints": {
+  "primary": {
+   "E1": "known macro-F1 (before rejection) on reserved DDoS+Recon groups plus reserved Benign segment, V2_primary - V1_full, clean_K4 (non-inferiority margin -0.02)",
+   "E2": "known macro-F1, V2_primary - V1_full, reversed_x3_K4 (superiority)",
+   "E3": "known macro-F1, V2_primary - SC_matched, attackers_2of8_x3 (superiority)"
+  },
+  "secondary": ["benign false-alarm rate on the reserved Benign segment (labelled non-independent)", "known macro-F1 without Benign", "attacker reference capture rate", "V2_primary - RA_geomedian and - RA_trimmed25 (two-sided)", "dirichlet_0.1 clean cost (V2_primary - V1_full; expected negative from development)", "runtime and communication"],
+  "not_endpoints": "unknown AUROC / recall are reported descriptively only; no open-set claim is tested (see part_B)."
+ },
+ "analysis": {
+  "unit": "seed-level paired differences",
+  "estimates": "mean difference, 95% t-CI, standardised effect dz; bootstrap (10,000 resamples over seeds) CI as sensitivity",
+  "tests": "paired t-test for E1 (one-sided, non-inferiority at -0.02), E2 and E3 (one-sided superiority); exact sign-flip test as robustness check (20 seeds: min p ~ 1e-6)",
+  "multiplicity": "Holm correction across E1-E3 at familywise alpha 0.05; secondary endpoints Holm-corrected within their family and labelled exploratory",
+  "per_family": "report per reserved group (DDoS-HTTP_Flood, DDoS-SynonymousIP_Flood, Recon-HostDiscovery, Benign segment) separately; no pooled claim for DoS or Mirai",
+  "missing_or_failed_runs": "rerun once with identical seed; if still failing, count as failure for that arm (no exclusion)"
+ },
+ "claims_policy": {
+  "allowed_if_confirmed": "Under the tested non-adaptive sign-flip/scaling attacker model with <= 25% attackers, V2 limits reference capture and accuracy loss relative to V1 on held-out DDoS/Recon capture groups.",
+  "never_claimed": ["general Byzantine robustness", "robustness to adaptive or colluding attackers", "open-set detection of unknown attack families", "generalisation to DoS/Mirai held-out captures or to other datasets"]
+ },
+ "known_limitations": ["single Benign capture (segments only)", "no untouched unknown family in CICIoT2023", "simulation of federated clients on one dataset; no real network", "attacker model fixed and non-adaptive", "50% attackers break every evaluated aggregator in development"],
+ "stop_rule": "This proposal is not executed in Phase III-B. Execution requires user approval and a committed sha256 of this file."
+}

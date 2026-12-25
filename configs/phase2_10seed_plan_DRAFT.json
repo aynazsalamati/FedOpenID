@@ -1,0 +1,36 @@
+{
+ "status": "DRAFT - NOT FROZEN - NOT RUN. The Phase II instructions were truncated at '## 4. Freeze the 10-seed'; this draft awaits the remaining requirements and explicit approval before it is frozen (hashed) and executed.",
+ "dataset": "CICIoT2023 historical file-level manifest data_manifests/ciciot2023_file_pilot/manifest.csv (sha256 eab06b95...)",
+ "seeds": [42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+ "track_A_historical_reproduction": {
+  "label": "Historical configuration, unchanged (B1). Reproduces development_results_v3 bit-for-bit where the historical runs exist.",
+  "config": {"clients": 4, "rounds": 8, "steps": 15, "lr": 0.03, "hidden": [32], "rho": 0.05, "scenario": "noniid_drift", "class_balance": true, "participation": 1.0, "xi": 0.2, "exponent": 1.0},
+  "federated_variants": ["full", "sample-count", "no-quality", "no-consistency", "no-shift", "fedavg"],
+  "references": ["central (same budget)", "local-only", "historical sklearn MLP(64,32)", "HGB tree (max_iter=100 assumed)"],
+  "score_modes": ["prototype", "softmax"],
+  "evaluation": "development (known validation + BruteForce)",
+  "known_caveat": "Phase II convergence diagnostic shows B1 is under-trained (train loss 1.20, val loss 1.24 vs 0.51/0.88 at 4x local steps)."
+ },
+ "track_B_exploratory_budget": {
+  "label": "EXPLORATORY - separate from the reproduction. Budget chosen ONLY from development validation loss of the frozen grid configs/phase2_convergence.json (seeds 42-44): B2 (8 rounds x 60 steps) had the lowest mean federated validation loss.",
+  "config_delta": {"steps": 60},
+  "same_variants_and_references_as_track_A": true
+ },
+ "primary_contrasts_proposed": [
+  "full vs sample-count (known macro-F1 before rejection, development)",
+  "full vs no-quality", "full vs no-consistency", "full vs no-shift", "full vs fedavg",
+  "prototype vs softmax unknown AUROC (same trained model)"
+ ],
+ "statistics_proposed": "Paired differences per seed; paired 95% t interval; exact two-sided sign-flip test over 2^10 assignments; Holm adjustment over the five weighting contrasts. Seeds are simulation repetitions on ONE fixed partition: inference is conditional on that partition.",
+ "evidence_labels": {
+  "known_class_results": "Held-out pcap SEGMENTS of the same captures (68.6% of known test rows and 60.4% of validation rows come from fine labels with training segments) - NOT independent evidence.",
+  "BruteForce_development_unknown": "Family-held-out, single capture file; used for development only.",
+  "Web_Spoofing_internal_test": "Previously inspected - exploratory only. Proposed: do NOT evaluate in this stage unless explicitly requested."
+ },
+ "open_questions_for_user": [
+  "Remaining section 4+ requirements (truncated).",
+  "Run Track B at all? If yes, confirm B2 as the pre-declared exploratory budget.",
+  "Evaluate the previously inspected internal test split (Web/Spoofing) or keep development-only?",
+  "Participation: keep full participation (historical) or add a pre_training partial-participation stress arm?"
+ ]
+}

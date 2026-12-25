@@ -1,0 +1,83 @@
+{
+ "rule": "CANDIDATE_EXPERIMENT_PLAN.json retention_rule (applied mechanically to stage-1 results)",
+ "retained": {
+  "clip": true,
+  "reference": "C_ref_geomedian",
+  "quality_bc": false,
+  "shift": "class_preserving",
+  "prox": false
+ },
+ "combo_flags": [
+  "--clip-mode",
+  "median",
+  "--reference-mode",
+  "geomedian_ema",
+  "--shift-mode",
+  "class_preserving"
+ ],
+ "evidence": {
+  "C_clip_median": {
+   "G_primary_diff": 0.0221833819292629,
+   "H_primary_diff": -0.0013007661120257642,
+   "S1_attacker_weight_ratio": 0.5316011822508452,
+   "S1_captured_seeds": 0,
+   "S3_primary_diff": -0.006443819083288327,
+   "S4_primary_diff": 0.00965254390613306,
+   "passes": true
+  },
+  "C_ref_loo": {
+   "G_primary_diff": -0.0009990556038442344,
+   "H_primary_diff": 0.0005906549069767397,
+   "S1_attacker_weight_ratio": 0.5364025318185123,
+   "S1_captured_seeds": 0,
+   "S3_primary_diff": 0.0002692127036385772,
+   "S4_primary_diff": 0.0016499832987031393,
+   "passes": true
+  },
+  "C_ref_geomedian": {
+   "G_primary_diff": 0.0009300821486539768,
+   "H_primary_diff": -5.5979613265910724e-05,
+   "S1_attacker_weight_ratio": 0.5065390383015341,
+   "S1_captured_seeds": 0,
+   "S3_primary_diff": 0.000223294736416646,
+   "S4_primary_diff": -0.0015134137136653346,
+   "passes": true
+  },
+  "C_ref_coordmedian": {
+   "G_primary_diff": 0.0007011641374075506,
+   "H_primary_diff": 8.520591709997305e-05,
+   "S1_attacker_weight_ratio": 0.5303640250501209,
+   "S1_captured_seeds": 0,
+   "S3_primary_diff": 0.00037517403947384675,
+   "S4_primary_diff": -0.00048821399868244076,
+   "passes": true
+  },
+  "C_quality_bc": {
+   "G_primary_diff": 0.00033907141008733267,
+   "H_primary_diff": -0.0001866630027611338,
+   "S5_noisy_weight_ratio": 0.5583981917567061,
+   "S5_noisy_weight_ratio_V1": 0.5428654307371177,
+   "passes": false
+  },
+  "C_shift_classpres": {
+   "G_primary_diff": 0.006107418600040426,
+   "H_primary_diff": 0.00278389183364085,
+   "benign_false_alarm_diff": -0.02349397590361446,
+   "passes": true
+  },
+  "C_shift_off": {
+   "G_primary_diff": 0.008268651304220054,
+   "H_primary_diff": 0.002006045379690713,
+   "benign_false_alarm_diff": -0.07710843373493977,
+   "passes": true
+  },
+  "C_prox": {
+   "G_primary_diff": -0.0004790397864059992,
+   "H_primary_diff": -0.00013080836372745264,
+   "client_drift_diff": -0.0018722780666423854,
+   "client_drift_V1": 0.7080694851455396,
+   "val_loss_diff": 0.0004501856137888893,
+   "passes": false
+  }
+ }
+}

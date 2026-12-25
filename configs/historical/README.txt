@@ -1,0 +1,1 @@
+Byte-identical copies of the configuration/protocol files of historical runs (source: historical_results/, historical_code/*.md). Do not edit. Engine settings reproducing each historical script are in fedopenid/simulation.py LEGACY_PROFILES; equivalence is proven in runs/legacy_equivalence*/legacy_equivalence.json.

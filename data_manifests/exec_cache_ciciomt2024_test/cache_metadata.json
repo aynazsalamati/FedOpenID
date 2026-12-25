@@ -1,0 +1,22 @@
+{
+ "dataset": "CICIoMT2024 WiFi_and_MQTT, official test split",
+ "root": "<PROJECT_ROOT>\\data\\external\\CICIoMT2024",
+ "schema": "configs/feature_schema_transfer35.json",
+ "schema_sha256": "f05ce83371f7faa4159e5b6f733cb4da52945aecffead31b3d41a5c2d131f5fe",
+ "source_sha256": "421da834a94ea63377bb4a7e284d24efef7b4df28d1a86910fa3a04b394770b9",
+ "rows": 1614182,
+ "rows_by_family": {
+  "DDoS": 1066764,
+  "DoS": 416676,
+  "MQTT": 63715,
+  "Benign": 37607,
+  "Recon": 27676,
+  "Spoofing": 1744
+ },
+ "nonfinite_cells": 0,
+ "files": {
+  "test.pkl": "4b528c43905ce4b908eef48204326440ca5e17c87c14bf4fc63a1d8af88d1838"
+ },
+ "loader": "fedopenid.data.ciciomt2024.load_split(test)",
+ "note": "train split hashed, never loaded. No model applied; no feature statistic computed except non-finite count."
+}

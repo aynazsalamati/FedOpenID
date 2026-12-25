@@ -1,0 +1,401 @@
+{
+ "plan_id": "FedOpenID-PhaseII-10seed-v1",
+ "status": "FROZEN before any Section 5 experiment was run",
+ "frozen_date": "2026-12-19",
+ "evidence_label": "EXPLORATORY DEVELOPMENT EVIDENCE on one fixed file-level partition; not independent confirmatory evidence. Known-class rows are held-out pcap segments of training captures (PHASE2_PREFLIGHT_REPORT \u00a72D).",
+ "seeds": {
+  "values": [
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51
+  ],
+  "provenance": "RECOVERED: configs/historical/development_results_v3/weighting_protocol.md ('seeds 42 through 51'); historical runs seed_42..seed_51 exist for full/no-consistency/sample-count."
+ },
+ "data": {
+  "manifest": "data_manifests/ciciot2023_file_pilot/manifest.csv",
+  "manifest_sha256": "eab06b9570f3f91478281af648f83211fbef8db9ae9d60d89dd7f317b67b65c3",
+  "dev_cache": "data_manifests/ciciot2023_dev_cache/development.csv.gz",
+  "dev_cache_sha256": "a92a9e6ba3faa2b15b9a851183f5e04edec2d4a2e26a18c8b5367158fb427fc9",
+  "file_assignments_sha256": "c6cfb01a232c37ebcda9c2600fd9f0c5b8d02ae46c364aed90f9e7f874085538",
+  "feature_schema": "configs/feature_schema.json",
+  "feature_schema_sha256": "ce6dd47f6a0355ded6a7371cdaa330b851eb9c6f9967254add108ca9cc749560",
+  "feature_harmonization_sha256": "7a911dc8c017ba0714ef880da9a196815e9472b44fd019ae7d83c90aa3dba65f",
+  "label_mapping_sha256": "24d1db468d2e11bdd2ad5c7bfcf9d41d4970069720cdec0d0569037c968d9824",
+  "roles_used": [
+   "train",
+   "val",
+   "cal",
+   "dev_unknown"
+  ],
+  "roles_forbidden": [
+   "test (Web/Spoofing internal test NOT evaluated)"
+  ],
+  "known_classes": [
+   "Benign",
+   "DDoS",
+   "DoS",
+   "Mirai",
+   "Recon"
+  ],
+  "development_unknown": [
+   "BruteForce"
+  ]
+ },
+ "preprocessing": "Per-run median imputation + standardisation fitted on each client's initial window rows only (fedopenid/preprocessing.py); baselines: training-role median imputation (+StandardScaler for sklearn MLP).",
+ "client_assignment": "assign_known_roles(scenario=noniid_drift, allocation=legacy) + assign_evaluation(seed) + repair none; deterministic in seed; identical across methods and tracks for a given seed (verified by hashing client_assignment.csv). Baselines reuse the Track A fed_full assignment via --assignment-from.",
+ "calibration": "Per-client tau_k = order statistic ceil((1-rho)M) of known calibration scores, rho=0.05; reject if score > tau_k. Thresholds recomputed per score mode on the SAME checkpoint.",
+ "code_sha256": {
+  "fedopenid/__init__.py": "f92496bc8f169d772ed282af44355011c54f4316e8856fe18087e73006660476",
+  "fedopenid/aggregation.py": "469248c9cfda379e490f6a2bdf535c9f5643f108154539b2e011e26ace15af38",
+  "fedopenid/allocation.py": "cac7907c30f8a401804dd48ac9e8729df8d05d3ba2eae5e3fc72a1a5ed91def3",
+  "fedopenid/artifacts.py": "5ba1ac4ebe52e0f53cba533b56e6319d6b97998085dc157cb62c9f1607f50f6e",
+  "fedopenid/components.py": "2160d636cd499e19e0c0ce5d2feea7b78586f029754049356a139ee69259737b",
+  "fedopenid/diagnostics.py": "c4f4ddd390de75c6ba45ef528a1ace4685b0fc19eb3979b9162ff7d444b6e185",
+  "fedopenid/drift.py": "1924a4924ab64dfa3d4fddb7b37c90e3b2a0ad97dfbf1e875832cca40f51ac47",
+  "fedopenid/evaluation.py": "80717c3145d77a62f46046a93e55d55642ce862bdcaae0eebdd17840690f082a",
+  "fedopenid/hashing.py": "3c9b95e644445297b4017d311cc8c5d87581fd65bdb9d794d3f65e86db6da0f7",
+  "fedopenid/model.py": "d3407a8ed454315c0ddc48390435393ae9eefd350eba7595f346529d78bbe653",
+  "fedopenid/preprocessing.py": "540e406a29595a23b1ab2b77b8c3ff790d0df62ff5a8f31f6368204a78b5a092",
+  "fedopenid/provenance.py": "322398d2b102eb2f6b5d147fed5d851bcac725cc7e23c628c6cc369fa416cf66",
+  "fedopenid/schema.py": "cece346e41c2a4d7a35d43d3782414b79a7afe01af745c4fe409ac824169fbd1",
+  "fedopenid/scoring.py": "46c87933a3c3668f8d95ee3b2c1e52ce61438a925416aae410fac67472e98dfc",
+  "fedopenid/simulation.py": "0ed09b5aa3c17ad0d8a508e48e0ce35094f5ea8d68ec1a3600b168a6e83a8e90",
+  "fedopenid/data/__init__.py": "743ba7eb366391fc2ccfa84266556f094533412b0d604e71cb1586e467615dad",
+  "fedopenid/data/ciciomt2024.py": "554d0a0241dd7770d5852334b86c6fc34a000413a477b32ae193b0684052ae29",
+  "fedopenid/data/ciciot2023.py": "05f806bc5966d58c10cfed24567f7fc6a737ca194cf15c08fc98a187201741aa",
+  "baselines/centralized.py": "a38b61ca0aa40a5b2a24ce3cc18be2a1e1f6d414cbbf3964f6bd0f13d55868b5",
+  "scripts/train_federated.py": "e7f070eb49549ef04a6af26c26cc2261e66ab5bd83595efe565e574cc6d10e77",
+  "scripts/run_baseline.py": "4919e8a9b12ab3cf4420ccce8ac25983e8417a602a8448aa0797a7b2173cef94"
+ },
+ "common_config": {
+  "clients": 4,
+  "rounds": 8,
+  "rho": 0.05,
+  "scenario": "noniid_drift",
+  "class_balance": true,
+  "lr": 0.03,
+  "batch": 128,
+  "weight_decay": 0.0001,
+  "hidden": [
+   32
+  ],
+  "init": "legacy",
+  "buffer_size": 5000,
+  "queue_size": 200,
+  "omega": 0.2,
+  "delay_rounds": 0,
+  "window": 50,
+  "allocation": "legacy",
+  "repair": "none",
+  "xi": 0.2,
+  "exponent": 1.0,
+  "beta_r": 0.2,
+  "q_min": 0.1,
+  "clip_radius": 1.0,
+  "beta_m": 0.9,
+  "lambda_base": 0.01,
+  "lambda_shift": 0.03,
+  "min_val_support": 2,
+  "min_client_rows": 20,
+  "participation": 1.0,
+  "participation_mode": "pre_training",
+  "dropout": 0.0,
+  "update_scale": 1.0,
+  "evaluation": "development (known validation rows + BruteForce dev_unknown); test rows never loaded"
+ },
+ "tracks": {
+  "A_historical": {
+   "steps": 15,
+   "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "methods": [
+    "fed_full",
+    "fed_sample_count",
+    "fed_no_quality",
+    "fed_no_consistency",
+    "fed_no_shift",
+    "fed_fedavg",
+    "central_mlp_matched",
+    "local_only_mlp",
+    "historical_central_mlp_64_32",
+    "hgb"
+   ],
+   "known_only_controls": [
+    "fed_full",
+    "fed_sample_count",
+    "fed_fedavg",
+    "central_mlp_matched",
+    "local_only_mlp",
+    "historical_central_mlp_64_32",
+    "hgb"
+   ]
+  },
+  "B_extended": {
+   "steps": 60,
+   "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "methods": [
+    "fed_full",
+    "fed_sample_count",
+    "fed_no_quality",
+    "fed_no_consistency",
+    "fed_no_shift",
+    "fed_fedavg",
+    "central_mlp_matched",
+    "local_only_mlp",
+    "historical_central_mlp_64_32",
+    "hgb"
+   ],
+   "known_only_controls": [
+    "fed_full",
+    "fed_sample_count",
+    "fed_fedavg",
+    "central_mlp_matched",
+    "local_only_mlp",
+    "historical_central_mlp_64_32",
+    "hgb"
+   ],
+   "note": "Only local steps change (15->60). Exploratory budget chosen in preflight from development validation loss only."
+  },
+  "C_partial_participation": {
+   "steps": 60,
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "participation": [
+    0.5,
+    0.75,
+    1.0
+   ],
+   "clients_selected_per_round": {
+    "0.5": 2,
+    "0.75": 3,
+    "1.0": 4
+   },
+   "methods": [
+    "fed_full",
+    "fed_sample_count",
+    "fed_fedavg"
+   ],
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ],
+   "schedule_rule": "Before any training: for each (seed,participation) draw S_t for t=0..7 with numpy default_rng([seed, 7919, round(100*participation)]).choice(4, size=round(4*participation), replace=False); participation 1.0 -> all clients. Saved to JSON and passed identically to every method via --participation-schedule.",
+   "record": [
+    "actual participation per round",
+    "client coverage (rounds participated per client, clients never selected)",
+    "runtime",
+    "communication bytes"
+   ]
+  }
+ },
+ "methods": {
+  "fed_full": {
+   "engine": "train_federated",
+   "reference": "federated",
+   "ablation": "full",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ]
+  },
+  "fed_sample_count": {
+   "engine": "train_federated",
+   "reference": "federated",
+   "ablation": "sample-count",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ]
+  },
+  "fed_no_quality": {
+   "engine": "train_federated",
+   "reference": "federated",
+   "ablation": "no-quality",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ]
+  },
+  "fed_no_consistency": {
+   "engine": "train_federated",
+   "reference": "federated",
+   "ablation": "no-consistency",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ]
+  },
+  "fed_no_shift": {
+   "engine": "train_federated",
+   "reference": "federated",
+   "ablation": "no-shift",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ]
+  },
+  "fed_fedavg": {
+   "engine": "train_federated",
+   "reference": "federated",
+   "ablation": "fedavg",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ]
+  },
+  "central_mlp_matched": {
+   "engine": "train_federated",
+   "reference": "central",
+   "ablation": "full",
+   "train_score_mode": "prototype",
+   "score_modes": [
+    "prototype",
+    "softmax"
+   ],
+   "note": "same MLP(32) architecture, same optimiser, pooled verified buffers, K*steps steps per round"
+  },
+  "local_only_mlp": {
+   "engine": "train_federated",
+   "reference": "local",
+   "train_score_mode": "softmax",
+   "score_modes": [
+    "softmax"
+   ],
+   "note": "same MLP(32); no aggregation; prototype scoring unsupported (no shared encoder)"
+  },
+  "historical_central_mlp_64_32": {
+   "engine": "run_baseline",
+   "model": "sklearn_mlp",
+   "epochs": 30,
+   "score_modes": [
+    "softmax"
+   ],
+   "note": "HISTORICAL baseline, not architecture/budget matched; budget-independent, run once per seed and reported in both tracks"
+  },
+  "hgb": {
+   "engine": "run_baseline",
+   "model": "hgb_tree",
+   "max_iter": 100,
+   "max_leaf_nodes": 31,
+   "learning_rate": 0.1,
+   "early_stopping": false,
+   "score_modes": [
+    "softmax"
+   ],
+   "note": "max_iter=100 is an ASSUMPTION (original not recoverable: not stated in manuscript or historical configs); budget-independent"
+  }
+ },
+ "checkpoint_reuse": "Score mode never changes training (no RNG in scoring; queue is logging-only). Each model is trained once (prototype mode where available); softmax results are produced by rescoring the saved checkpoint (scripts/phase2_rescore.py) with thresholds recalibrated on the same calibration rows. Verified once per track against an independent softmax-mode training run (bit-identical parameters and predictions).",
+ "recorded_per_seed_and_round": [
+  "convergence.csv (train/val loss, val acc/macro-F1, grad norm, param change)",
+  "weight_diagnostics.csv (raw val macro-F1, quality EMA, cosine, consistency, drift score, alarm, recency stats, norms before/after clipping, clip factor, applied and counterfactual weights)",
+  "round_weight_diagnostics.csv (TV vs each rule, aggregate differences, fraction clipped, pairwise cosine)",
+  "round_checkpoints.npz (parameters and validation predictions after every round)"
+ ],
+ "endpoints": {
+  "primary": "known_macro_f1_before_rejection (known validation rows; closed-set argmax; independent of score mode)",
+  "secondary_post_rejection": [
+   "known_accuracy_after_rejection",
+   "accepted_known_accuracy","open_set_balanced_accuracy",
+   "open_set_macro_f1",
+   "known_rejection_rate"
+  ],
+  "secondary_unknown_detection": [
+   "unknown_auroc",
+   "unknown_auprc",
+   "unknown_recall",
+   "fpr95"
+  ],
+  "note": "Exact metric names are those of metrics.json metric_version 2 (docs/METRICS.md); unavailable names are reported as missing, never substituted."
+ },
+ "statistics": {
+  "unit": "seed (paired: same seed => same assignment, initialisation and partition)",
+  "summary": "mean, SD, 95% t-interval (n-1 df)",
+  "paired": "mean paired difference, SD, 95% paired t-interval, Cohen's dz = mean/SD, paired t-test (two-sided), exact sign-flip permutation test over all 2^n sign assignments (two-sided; PRIMARY test), Wilcoxon signed-rank (secondary, exact where available)",
+  "multiplicity": "Holm adjustment of the sign-flip p-values within each predefined family, separately per track and endpoint",
+  "families": {
+   "F1_weighting (PRIMARY when endpoint=primary and contrast=full vs sample-count)": [
+    "fed_full - fed_sample_count",
+    "fed_full - fed_no_quality",
+    "fed_full - fed_no_consistency",
+    "fed_full - fed_no_shift",
+    "fed_full - fed_fedavg"
+   ],
+   "F2_references": [
+    "fed_full - central_mlp_matched",
+    "fed_full - local_only_mlp",
+    "fed_full - historical_central_mlp_64_32",
+    "fed_full - hgb"
+   ],
+   "F3_scoring (unknown-detection endpoints only)": [
+    "fed_full[prototype] - fed_full[softmax]",
+    "fed_sample_count[prototype] - fed_sample_count[softmax]",
+    "central_mlp_matched[prototype] - central_mlp_matched[softmax]"
+   ],
+   "F4_budget (exploratory)": [
+    "fed_full[B] - fed_full[A]",
+    "fed_sample_count[B] - fed_sample_count[A]"
+   ],
+   "F5_known_only (closed-set control)": [
+    "fed_full - fed_sample_count",
+    "fed_full - fed_fedavg",
+    "fed_full - central_mlp_matched"
+   ],
+   "C_participation (3 seeds; descriptive, minimum attainable exact p = 0.25)": [
+    "fed_full - fed_sample_count at each participation",
+    "fed_full - fed_fedavg at each participation"
+   ]
+  },
+  "scoring_for_open_set_rows": "Open-set federated/central rows use the prototype checkpoint score for post-rejection/unknown endpoints in F1/F2 unless a [softmax] tag is shown; softmax results are reported in full alongside.",
+  "alpha": 0.05,
+  "reporting": "All seeds, methods and endpoints are reported; no selective reporting. Inference is conditional on the single fixed partition."
+ },
+ "forbidden_in_phase_II": [
+  "algorithm redesign",
+  "hyperparameter optimisation",
+  "50-seed experiment",
+  "Web/Spoofing test evaluation",
+  "CICIoMT2024 evaluation"
+ ],
+ "environment": {
+  "python": ".venv (Python 3.11.9)",
+  "pandas": "2.3.3 (pinned)"
+ }
+}

@@ -1,0 +1,5 @@
+capture,rows,files,exact_duplicate_of_sampled_dev_row,vector_in_any_development_file,duplicates_within_reserved
+Benign_Final,118,1,0,1,0
+DDoS-HTTP_Flood,625,1,0,0,0
+DDoS-SynonymousIP_Flood,625,3,9,254,1
+Recon-HostDiscovery,1000,1,0,14,0

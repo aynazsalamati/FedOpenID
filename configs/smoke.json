@@ -1,0 +1,137 @@
+{
+  "description": "Lightweight end-to-end smoke protocol on verified CICIoT2023 development rows. NOT a publication result.",
+  "data": {
+    "raw_root_env": "FEDOPENID_CICIOT2023_ROOT",
+    "raw_root_default": "<RAW_DATA_ROOT>cloud-iot-ids/data/CICIoT2023/raw_csv",
+    "manifest": "data_manifests/ciciot2023_file_pilot/manifest.csv",
+    "source_sha256": "data_manifests/ciciot2023_source_sha256.json",
+    "roles_loaded": [
+      "train",
+      "val",
+      "cal",
+      "dev_unknown"
+    ],
+    "test_rows_loaded": false,
+    "subsample_per_role_family": 250,
+    "subsample_justification": "Smallest training cell in the historical manifest is Benign (258 rows); a cap of 250 per (role, family) keeps every known family in train/val/cal, 250 BruteForce development-unknown rows, and >= 20 rows per client and role after assignment. Chosen from data support, not from performance.",
+    "cache": "data_manifests/ciciot2023_dev_cache",
+    "verification": "Stage 05 loads all development rows from the raw CSVs with pinned source SHA-256 and recomputed row hashes, then requires cell-for-cell equality with the cache; all model runs then read the verified cache."
+  },
+  "common": [
+    "--development",
+    "--seed",
+    "42",
+    "--clients",
+    "4",
+    "--rounds",
+    "2",
+    "--steps",
+    "5",
+    "--hidden",
+    "32",
+    "--rho",
+    "0.05",
+    "--scenario",
+    "noniid_drift",
+    "--class-balance"
+  ],
+  "federated_variants": {
+    "fedopenid_full_prototype": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "full"
+    ],
+    "fedopenid_full_softmax": [
+      "--score-mode",
+      "softmax",
+      "--ablation",
+      "full"
+    ],
+    "ablation_no_quality": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "no-quality"
+    ],
+    "ablation_no_consistency": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "no-consistency"
+    ],
+    "ablation_no_shift": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "no-shift"
+    ],
+    "sample_count_matched": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "sample-count"
+    ],
+    "fedavg_reference": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "fedavg"
+    ],
+    "central_mlp_softmax": [
+      "--score-mode",
+      "softmax",
+      "--reference",
+      "central"
+    ],
+    "local_only_mlp_softmax": [
+      "--score-mode",
+      "softmax",
+      "--reference",
+      "local"
+    ],
+    "known_only_federated": [
+      "--score-mode",
+      "softmax",
+      "--known-only"
+    ],
+    "known_only_central": [
+      "--score-mode",
+      "softmax",
+      "--known-only",
+      "--reference",
+      "central"
+    ],
+    "known_only_local": [
+      "--score-mode",
+      "softmax",
+      "--known-only",
+      "--reference",
+      "local"
+    ],
+    "fedopenid_full_prototype_repeat": [
+      "--score-mode",
+      "prototype",
+      "--ablation",
+      "full"
+    ]
+  },
+  "baselines": {
+    "historical_central_sklearn_mlp_64_32": {
+      "model": "sklearn_mlp",
+      "assignment_from": "fedopenid_full_prototype",
+      "args": [
+        "--epochs",
+        "10"
+      ]
+    },
+    "tree_reference_hgb": {
+      "model": "hgb_tree",
+      "assignment_from": "fedopenid_full_prototype",
+      "args": [
+        "--max-iter",
+        "100"
+      ]
+    }
+  }
+}

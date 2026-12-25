@@ -1,0 +1,13 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "rounds": 8,
+  "steps": 15,
+  "evaluation": "development only; known validation is reused for client quality",
+  "fixed_file_split": true,
+  "script_sha256": "7f1971354812dc9ac9bf998a4690f3afa4091e8148d88a2fbe8678711904e9a2",
+  "limitations": "Seeds change simulated clients, initialization and sampling, not source file split. Unknown family BruteForce was previously examined."
+}

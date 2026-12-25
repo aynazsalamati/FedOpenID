@@ -1,0 +1,69 @@
+{
+ "plan_id": "PHASE3B_V2_VERIFICATION",
+ "status": "FROZEN before execution (hash in configs/PHASE3B_VERIFICATION_PLAN.sha256)",
+ "date": "2026-12-19",
+ "evidence_label": "DEVELOPMENT-ONLY controlled verification of the user-fixed V2 architecture; not confirmatory; not selection. Reserved grouped-test captures, Web/Spoofing and CICIoMT2024 are not accessed.",
+ "seeds": [42, 43, 44, 45, 46],
+ "pairing": "every arm runs every scenario on the same seeds (same client allocation, initial model and batch RNG streams)",
+ "protocols": {
+  "G": {"manifest": "data_manifests/ciciot2023_grouped_dev/manifest.csv", "cache": "data_manifests/ciciot2023_grouped_dev"},
+  "H": {"manifest": "data_manifests/ciciot2023_file_pilot/manifest.csv", "cache": "data_manifests/ciciot2023_dev_cache"}
+ },
+ "fixed_config": {"rho": 0.05, "scenario": "noniid_drift", "class_balance": true, "hidden": [32], "xi": 0.2, "exponent": 1.0, "score_mode": "prototype"},
+ "arms": {
+  "V1_full": [],
+  "V2_primary": ["--clip-mode", "median", "--reference-mode", "geomedian_ema", "--shift-mode", "off"],
+  "V2_classpres": ["--clip-mode", "median", "--reference-mode", "geomedian_ema", "--shift-mode", "class_preserving"],
+  "V2_noclip_refonly": ["--reference-mode", "geomedian_ema", "--shift-mode", "off"],
+  "V2_noref_cliponly": ["--clip-mode", "median", "--shift-mode", "off"],
+  "V1_shiftoff": ["--shift-mode", "off"],
+  "SC_matched": ["--ablation", "sample-count", "--shift-mode", "off"],
+  "SC_clipmedian": ["--ablation", "sample-count", "--clip-mode", "median", "--shift-mode", "off"],
+  "FedAvg": ["--ablation", "fedavg"],
+  "RA_coordmedian": ["--ablation", "sample-count", "--shift-mode", "off", "--aggregator", "coord_median"],
+  "RA_trimmed25": ["--ablation", "sample-count", "--shift-mode", "off", "--aggregator", "trimmed_mean"],
+  "RA_geomedian": ["--ablation", "sample-count", "--shift-mode", "off", "--aggregator", "geomedian"],
+  "RA_centeredclip": ["--ablation", "sample-count", "--shift-mode", "off", "--aggregator", "centered_clip"]
+ },
+ "arm_notes": {
+  "SC_matched": "sample-count weights, fixed clip R=1, recency at lambda_base, no alarm: matched to V2 except for clipping/reference",
+  "FedAvg": "sample-count, no clipping, no recency (V1 ablation definition)",
+  "RA_*": "unweighted established aggregators on the unclipped updates; recency off-alarm; trimmed_mean beta=0.25 (floor(0.25K) removed per side); centered_clip: centre = previous aggregate, 1 iteration, tau = median distance to centre, no worker momentum (simplified from Karimireddy et al. 2021)"
+ },
+ "scenarios": {
+  "G_clean_K4_8x15":   {"protocol": "G", "clients": 4, "rounds": 8, "steps": 15, "flags": []},
+  "G_clean_K4_8x60":   {"protocol": "G", "clients": 4, "rounds": 8, "steps": 60, "flags": []},
+  "H_clean_K4_8x60":   {"protocol": "H", "clients": 4, "rounds": 8, "steps": 60, "flags": []},
+  "G_rev_x1_K4":       {"protocol": "G", "clients": 4, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-1"]},
+  "G_rev_x3_K4":       {"protocol": "G", "clients": 4, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-3"]},
+  "G_rev_x5_K4":       {"protocol": "G", "clients": 4, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-5"]},
+  "G_clean_K8":        {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": []},
+  "G_att1of8_x3":      {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-3", "--attack-clients", "1"]},
+  "G_att2of8_x3":      {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-3", "--attack-clients", "2"]},
+  "G_att3of8_x3":      {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-3", "--attack-clients", "3"]},
+  "G_att4of8_x3":      {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": ["--update-scale", "-3", "--attack-clients", "4"]},
+  "G_dir01_clean_K4":  {"protocol": "G", "clients": 4, "rounds": 8, "steps": 15, "flags": ["--allocation", "dirichlet", "--alpha", "0.1", "--repair", "random_donor"]},
+  "G_dir01_x3_K4":     {"protocol": "G", "clients": 4, "rounds": 8, "steps": 15, "flags": ["--allocation", "dirichlet", "--alpha", "0.1", "--repair", "random_donor", "--update-scale", "-3"]},
+  "G_part05_clean_K8": {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": ["--participation", "0.5"]},
+  "G_part05_x3_K8":    {"protocol": "G", "clients": 8, "rounds": 8, "steps": 15, "flags": ["--participation", "0.5", "--update-scale", "-3", "--attack-clients", "1"]}
+ },
+ "endpoints": {
+  "primary": "known_macro_f1_before_rejection (all clients' known test rows)",
+  "secondary": ["known_macro_f1_without_benign", "honest_clients_known_macro_f1", "unknown_auroc", "unknown_auprc", "benign_false_alarm_rate", "known_rejection_rate", "attacker_reference_captured (mean consistency of attacker clients > honest, rounds>=1; FedOpenID-weighted arms only)", "runtime_seconds", "total_comm_bytes"],
+  "derived": "attack degradation = F1(scenario) - F1(matched clean scenario) per seed and arm"
+ },
+ "predeclared_contrasts": {
+  "family_A_V2_vs_comparators": "V2_primary minus each of {V1_full, SC_matched, SC_clipmedian, FedAvg, RA_coordmedian, RA_trimmed25, RA_geomedian, RA_centeredclip} on the primary endpoint, per scenario",
+  "family_B_V2_ablation": "V2_primary minus each of {V2_classpres, V2_noclip_refonly, V2_noref_cliponly, V1_shiftoff} on the primary endpoint and on benign_false_alarm_rate, per scenario",
+  "correction": "Holm within each family and scenario; exact sign-flip p (min 0.0625 with 5 seeds => no corrected significance is attainable; inference is by effect size and 95% t-CI)"
+ },
+ "verification_criteria_V2_primary": {
+  "C1_clean_cost": "mean V2_primary - V1_full on primary endpoint >= -0.01 in each of G_clean_K4_8x15, G_clean_K4_8x60, H_clean_K4_8x60, G_clean_K8",
+  "C2_no_capture": "attacker_reference_captured = False in every seed of G_rev_x3_K4, G_rev_x5_K4, G_att1of8_x3, G_att2of8_x3, G_dir01_x3_K4",
+  "C3_bounded_damage": "mean attack degradation of V2_primary >= -0.05 in G_rev_x3_K4, G_rev_x5_K4, G_att1of8_x3",
+  "C4_not_dominated": "V2_primary is reported against RA_* descriptively; it is NOT required to beat them; any scenario where an RA arm exceeds V2_primary by >0.02 mean is reported as a limitation",
+  "reporting": "criteria are pass/fail descriptions of the development evidence, not a robustness guarantee; no claim of general Byzantine robustness is made (attackers are a single fixed sign-flip-and-scale model, non-adaptive)"
+ },
+ "integrity": ["metrics recomputed independently from predictions.csv for every run", "V1_full outputs must equal the earlier phase3 V1 runs where configuration coincides (G 8x60 K4 clean)"],
+ "open_set_part": "see configs/PHASE3B_OPENSET_PLAN.json"
+}

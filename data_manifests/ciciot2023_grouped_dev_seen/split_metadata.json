@@ -1,0 +1,17 @@
+{
+ "seed": 20261219,
+ "fractions": {
+  "fit": 0.7,
+  "seen_cal": 0.15,
+  "seen_test": 0.15
+ },
+ "unit": "within each train-role capture (_source)",
+ "rows": {
+  "fit": 8940,
+  "seen_cal": 1909,
+  "seen_test": 1923
+ },
+ "seen_holdout_sha256": "122738f92826ad739b0cdc090448b07330799196beb86f167e0db9f3807e5b7b",
+ "note": "created before any Phase IV fitting; seen rows never enter the engine",
+ "caveat": "seen rows come from the same captures as fit rows: they measure within-capture recognition, not capture independence"
+}

@@ -1,0 +1,18 @@
+{
+ "amendment": "A1",
+ "type": "read-only execution amendment (monitoring only)",
+ "date": "2026-12-19",
+ "plan": "EXTERNAL_EVALUATION_PLAN.json",
+ "plan_version_in_force": "2.1",
+ "plan_sha256": "165243ac73ad4c9adba49f2e50315a0f96700ce747571f38005ca698b6320521",
+ "approval_file_unchanged": "configs/EXTERNAL_APPROVAL.json",
+ "approval_sha256": "6f264103163b90591783b0331bcdbe27ed68d3707395a68ae884d4c4ab1fa8a0",
+ "frozen_monitor": "scripts/phase6_monitor.py",
+ "frozen_monitor_sha256": "6d3dfc2febf911725b197bea4ecf10c8b3f02090e27e5287cd0a4f07d6b4b9e2",
+ "amended_monitor": "scripts/phase6_monitor_verify.py",
+ "amended_monitor_sha256": "94e4d34b540289bf4e8f4be352e94fffaa5a1d9f78298f002a59504460dec618",
+ "requested_by": "user, during Phase VI verification (add verification progress to the terminal monitor without interrupting the verifier)",
+ "change": "Adds a read-only verification-progress section (process I/O counter via PowerShell CIM; time-based ETA from measured ~1.0 s/run). Writes nothing; imported by no runner, verifier or analysis script.",
+ "effect_on_results": "none: all 2,240 runs were trained, scored and verified before or independently of this change; the verifier asserted the v2.1 code hashes at start-up (17:45) before the monitor was edited (~17:56).",
+ "history": "In commit 1230c75 this change was first recorded as plan v2.2 (plan re-pinned, approval file edited). Phase VII reverted the plan, its hash file, the approval file and scripts/phase6_monitor.py byte-identically to the approved v2.1 state (commit 123bb36) and moved the change to the separate file above, so historical approvals are preserved unmodified."
+}

@@ -1,0 +1,43 @@
+{
+ "plan_id": "FEDOPENID_FINAL_CONFIRMATION_PROPOSAL_v2",
+ "status": "PROPOSED - NOT EXECUTED. Requires approval; freeze (commit sha256) and tag v2.0-candidate before any reserved data are loaded.",
+ "date": "2026-12-19",
+ "supersedes": "PROPOSED_CONFIRMATORY_PLAN.json (kept unchanged); adds the O2 novelty objective and separates objectives O1/O2/O3",
+ "frozen_components": {
+  "aggregation_V2": "clip_mode=median, reference_mode=geomedian_ema, shift_mode=off; V1 constants otherwise (V2_FINAL_CANDIDATE_SPEC.md)",
+  "novelty_pipeline": "M0_base (HIERARCHICAL_NOVELTY_SPEC.md): local 10-NN novelty score, tau_nov at rho=0.05 on a seen calibration split, 10-NN vote family, selective attribution target 0.80",
+  "no_tuning": "no change to any parameter after freezing"
+ },
+ "data": {
+  "training": "development roles train/val/cal of data_manifests/ciciot2023_grouped_dev",
+  "reserved_groups": {"capture_independent": ["DDoS-HTTP_Flood", "DDoS-SynonymousIP_Flood", "Recon-HostDiscovery"], "non_independent": ["Benign_Final/BenignTraffic.pcap.csv (segment of the single Benign capture)"]},
+  "absent": "DoS and Mirai have no reserved groups; no untouched unknown family exists in CICIoT2023 (BruteForce used in development; Web/Spoofing inspected earlier)",
+  "seen_split": "15% of training-capture rows held out before training as the seen test split for O1/O2 (seeded; disjoint from fit and seen-calibration rows)"
+ },
+ "design": {"seeds": "20 paired seeds 1000-1019", "seed_caveat": "training-variability replicates only; NOT independent external confirmation", "clients": "K=4, 8 rounds x 60 steps (O1/O2/O3 clean); K=8, 8 x 15 for attacker-fraction endpoints"},
+ "objectives": {
+  "O3_aggregation": {
+   "arms": ["V2", "V1_full", "SC_matched", "FedAvg", "RA_geomedian", "Central_reference"],
+   "primary": {
+    "E3a": "reserved-group known macro-F1, V2 - V1, clean K4: non-inferiority margin -0.02",
+    "E3b": "reserved-group known macro-F1, V2 - V1, reversed x-3 K4: superiority",
+    "E3c": "reserved-group known macro-F1, V2 - SC_matched, 2/8 attackers x-3: superiority"
+   },
+   "secondary": ["capture rate", "V2 - FedAvg, V2 - RA_geomedian (two-sided)", "Dirichlet-0.1 clean cost (expected negative)", "known macro-F1 without Benign"]
+  },
+  "O2_novelty": {
+   "primary": {"E2a": "TPR on reserved capture-independent groups (novel by construction) at tau_nov, V2 model; one-sided test that TPR > 0.50", "E2b": "seen FPR on the seen test split <= 0.10 (estimate with 95% CI)"},
+   "secondary": ["AUROC(reserved groups vs seen test)", "per-group TPR", "attribution coverage and selective accuracy on reserved rows (descriptive, hint only)", "Benign reserved-segment alarm rate (non-independent)"],
+   "not_claimed": "unknown-family identification"
+  },
+  "O1_classification": {"primary": {"E1a": "family macro-F1 on the seen test split for rows output as familiar >= 0.80 (estimate with 95% CI)"}}
+ },
+ "analysis": {
+  "estimates": "seed-level paired differences, mean, 95% t-CI and 10,000-resample bootstrap CI, dz",
+  "tests": "one-sided paired t-tests (E3a non-inferiority, E3b, E3c superiority); one-sample t for E2a; exact sign-flip as robustness",
+  "multiplicity": "Holm across the five primary endpoints (E3a, E3b, E3c, E2a, E1a) at familywise alpha 0.05; secondary endpoints exploratory",
+  "reporting": "per reserved group separately; no pooled claim for DoS or Mirai; Benign labelled non-independent"
+ },
+ "claims_policy": {"never": ["unknown attack family detection", "general Byzantine robustness", "adaptive/colluding attacker robustness", "generalisation beyond CICIoT2023"]},
+ "stop_rule": "Not executed in Phase III-D."
+}

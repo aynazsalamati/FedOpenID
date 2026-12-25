@@ -1,0 +1,17 @@
+_split,_family,rows
+cal,Benign,292
+cal,DDoS,1997
+cal,DoS,412
+cal,Mirai,287
+cal,Recon,1000
+dev_unknown,BruteForce,1000
+train,Benign,258
+train,DDoS,6327
+train,DoS,2348
+train,Mirai,1839
+train,Recon,2000
+val,Benign,332
+val,DDoS,2426
+val,DoS,852
+val,Mirai,441
+val,Recon,1000

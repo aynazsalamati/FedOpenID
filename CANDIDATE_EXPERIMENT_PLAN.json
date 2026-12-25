@@ -1,0 +1,176 @@
+{
+ "plan_id": "FedOpenID-PhaseIII-A-candidates-v1",
+ "status": "FROZEN before any Phase III candidate experiment",
+ "date": "2026-12-19",
+ "evidence_label": "Exploratory development evidence for candidate SELECTION. 5 paired seeds; no confirmatory claim. Web/Spoofing, CICIoMT2024 and all reserved-test data are never loaded.",
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "budget": {
+  "rounds": 8,
+  "steps": 60,
+  "note": "Phase II Track B budget (8x15 is under-trained). Identical for every arm: no arm gets extra local steps, rounds or data."
+ },
+ "protocols": {
+  "G_grouped": {
+   "manifest": "data_manifests/ciciot2023_grouped_dev/manifest.csv",
+   "cache": "data_manifests/ciciot2023_grouped_dev",
+   "role": "PRIMARY for selection (capture-grouped; Benign non-independent)"
+  },
+  "H_historical": {
+   "manifest": "data_manifests/ciciot2023_file_pilot/manifest.csv",
+   "cache": "data_manifests/ciciot2023_dev_cache",
+   "role": "secondary / regression (same-capture segments)"
+  }
+ },
+ "fixed_config": {
+  "clients": 4,
+  "rho": 0.05,
+  "scenario": "noniid_drift",
+  "class_balance": true,
+  "hidden": [
+   32
+  ],
+  "xi": 0.2,
+  "exponent": 1.0,
+  "score_mode_training": "prototype"
+ },
+ "arms_stage1": {
+  "V1_full": [],
+  "V1_sample_count": [
+   "--ablation",
+   "sample-count"
+  ],
+  "V1_fedavg": [
+   "--ablation",
+   "fedavg"
+  ],
+  "C_clip_median": [
+   "--clip-mode",
+   "median"
+  ],
+  "C_ref_loo": [
+   "--reference-mode",
+   "loo_ema"
+  ],
+  "C_ref_geomedian": [
+   "--reference-mode",
+   "geomedian_ema"
+  ],
+  "C_ref_coordmedian": [
+   "--reference-mode",
+   "coordmedian_ema"
+  ],
+  "C_quality_bc": [
+   "--quality-mode",
+   "bias_corrected"
+  ],
+  "C_shift_off": [
+   "--ablation",
+   "no-shift"
+  ],
+  "C_shift_classpres": [
+   "--shift-mode",
+   "class_preserving"
+  ],
+  "C_prox": [
+   "--prox-mu",
+   "0.01"
+  ],
+  "REF_central_matched": [
+   "--reference",
+   "central"
+  ]
+ },
+ "predeclared_constants": {
+  "clip_median_mult": 1.0,
+  "prox_mu": 0.01,
+  "prox_mu_source": "single literature-range value (Li et al. 2020 grid 0.001-1); not tuned",
+  "geomedian": "Weiszfeld, 200 iterations, tol 1e-12"
+ },
+ "stress_scenarios_G": {
+  "S1_reversed_x3": [
+   "--update-scale",
+   "-3"
+  ],
+  "S2_reversed_x1": [
+   "--update-scale",
+   "-1"
+  ],
+  "S3_honest_large_x3": [
+   "--update-scale",
+   "3"
+  ],
+  "S4_heterogeneous_dirichlet_0.1": [
+   "--allocation",
+   "dirichlet",
+   "--alpha",
+   "0.1",
+   "--repair",
+   "random_donor"
+  ],
+  "S5_label_noise_client0_0.5": [
+   "--noise-clients",
+   "1",
+   "--noise-rate",
+   "0.5"
+  ]
+ },
+ "stress_arms": [
+  "V1_full",
+  "V1_sample_count",
+  "C_clip_median",
+  "C_ref_loo",
+  "C_ref_geomedian",
+  "C_ref_coordmedian",
+  "C_quality_bc",
+  "V2_combo"
+ ],
+ "primary_endpoint": "known_macro_f1_before_rejection on G (known validation rows)",
+ "secondary": [
+  "known_accuracy",
+  "known macro-F1 without Benign (G)",
+  "unknown_auroc",
+  "unknown_auprc",
+  "unknown_recall",
+  "known_rejection_rate",
+  "benign_false_alarm_rate",
+  "final val loss",
+  "client_drift",
+  "TV(applied, sample-count)",
+  "weight max/min ratio",
+  "attacker weight ratio and consistency gap (stress)",
+  "honest-client macro-F1 (per_client_metrics, clients != 0)",
+  "runtime",
+  "communication bytes"
+ ],
+ "retention_rule": {
+  "noninferiority": "mean paired difference vs V1_full on the G primary endpoint >= -0.01 (margin fixed in advance); H reported, must not be < -0.02",
+  "robustness_modules (clip, references)": "S1: mean attacker weight ratio (applied / sample-count, rounds>=1) < 1 and reference captured (attacker consistency > mean honest consistency) in <= 1 of 5 seeds; S3 and S4 known macro-F1 non-inferior to V1_full (margin 0.01). At most ONE reference estimator is retained: lowest S1 attacker weight ratio among those passing; ties -> lowest server cost (coordmedian < loo < geomedian).",
+  "quality_bc": "non-inferior AND S5 noisy-client weight ratio lower than V1_full",
+  "shift": "retain class_preserving if it lowers benign_false_alarm_rate vs V1_full (mean paired diff < 0) and is non-inferior; else retain shift_off under the same test; else keep V1 shift",
+  "prox": "non-inferior AND mean client_drift reduced by >= 10% vs V1_full AND final validation loss not higher",
+  "combination": "V2_combo = all retained modules together, evaluated on G, H and all stress scenarios against V1_full, V1_sample_count and V1_fedavg"
+ },
+ "scoring_comparison": {
+  "scores": [
+   "msp",
+   "entropy",
+   "energy",
+   "proto_diag (V1)",
+   "proto_cosine (normalized embeddings)",
+   "mahalanobis_tied (ridge 1e-3 x mean diagonal)"
+  ],
+  "checkpoints": "same checkpoint for every score: Phase II Track A/B fed_full (H, 10 seeds) and Phase III V1_full / V2_combo (G, 5 seeds)",
+  "calibration": "per-client tau on known calibration rows only (rho=0.05)",
+  "prototype_rows": "each client's verified training buffer at the final round (training rows only)",
+  "recommendation_rule": "a score is recommended only if its mean AUROC exceeds proto_diag on BOTH protocols and BOTH budgets; otherwise keep proto_diag",
+  "per_round": "AUROC per round from round checkpoints (Phase II Tracks A/B) to explain the decline of prototype AUROC"
+ },
+ "statistics": "Paired differences per seed, mean, SD, 95% t-interval, exact sign-flip p (minimum attainable 0.0625 with 5 seeds: no significance claims; decisions use the predeclared point-estimate rules and are reported with CIs).",
+ "runtime": "sequential timing of V1_full vs V2_combo on G seed 42, 3 repeats, no parallel load"
+}

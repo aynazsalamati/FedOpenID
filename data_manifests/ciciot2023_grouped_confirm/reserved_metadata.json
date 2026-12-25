@@ -1,0 +1,78 @@
+{
+ "protocol": "configs\\grouped_dev_protocol.json",
+ "protocol_sha256": "a34611af90725b759d65077aba59013900267a2a71f6117a67cd2ca644aa5140",
+ "seed": 2027,
+ "derived_from": "data_manifests\\ciciot2023_grouped_dev_seen\\manifest.csv",
+ "derived_from_sha256": "27f2c50867d71a2f83e5ff93184898ab6d9e77f6c2c0a04ce64f38da1d6d3d93",
+ "manifest_sha256": "f39dc474909412047961e7700e02c1f01a37136706791ca5a5e95508d0dfae72",
+ "checks": {
+  "group_assignment_reproduced": true,
+  "reserved_groups": {
+   "Benign": [
+    "Benign_Final/BenignTraffic.pcap.csv"
+   ],
+   "DDoS": [
+    "DDoS-HTTP_Flood",
+    "DDoS-SynonymousIP_Flood"
+   ],
+   "Recon": [
+    "Recon-HostDiscovery"
+   ]
+  },
+  "rows": 2368,
+  "reserved_sources_in_development_roles": [],
+  "reserved_source_files": [
+   "CSV\\CSV\\Benign_Final\\BenignTraffic.pcap.csv",
+   "CSV\\CSV\\DDoS-HTTP_Flood\\DDoS-HTTP_Flood-.pcap.csv",
+   "CSV\\CSV\\DDoS-SynonymousIP_Flood\\DDoS-SynonymousIP_Flood12.pcap.csv",
+   "CSV\\CSV\\DDoS-SynonymousIP_Flood\\DDoS-SynonymousIP_Flood7.pcap.csv",
+   "CSV\\CSV\\DDoS-SynonymousIP_Flood\\DDoS-SynonymousIP_Flood9.pcap.csv",
+   "CSV\\CSV\\Recon-HostDiscovery\\Recon-HostDiscovery.pcap.csv"
+  ],
+  "source_files_sha256_verified": true,
+  "exact_duplicates_by_dev_role": {
+   "cal": 3,
+   "dev_unknown": 0,
+   "seen": 3,
+   "train": 3,
+   "val": 0
+  },
+  "per_capture": [
+   {
+    "capture": "Benign_Final",
+    "rows": 118,
+    "files": 1,
+    "exact_duplicate_of_sampled_dev_row": 0,
+    "vector_in_any_development_file": 1,
+    "duplicates_within_reserved": 0
+   },
+   {
+    "capture": "DDoS-HTTP_Flood",
+    "rows": 625,
+    "files": 1,
+    "exact_duplicate_of_sampled_dev_row": 0,
+    "vector_in_any_development_file": 0,
+    "duplicates_within_reserved": 0
+   },
+   {
+    "capture": "DDoS-SynonymousIP_Flood",
+    "rows": 625,
+    "files": 3,
+    "exact_duplicate_of_sampled_dev_row": 9,
+    "vector_in_any_development_file": 254,
+    "duplicates_within_reserved": 1
+   },
+   {
+    "capture": "Recon-HostDiscovery",
+    "rows": 1000,
+    "files": 1,
+    "exact_duplicate_of_sampled_dev_row": 0,
+    "vector_in_any_development_file": 14,
+    "duplicates_within_reserved": 0
+   }
+  ],
+  "test_rows_reloaded": 2368,
+  "all_test_row_hashes_verified": true
+ },
+ "note": "Reserved rows are role 'test' and are excluded by the engine from fitting, preprocessing, calibration and banks."
+}

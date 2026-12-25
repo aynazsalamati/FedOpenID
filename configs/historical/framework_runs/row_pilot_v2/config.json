@@ -1,0 +1,14 @@
+{
+  "data": "fedopenid/fedopenid_baseline_code/data/ciciot2023",
+  "manifest": "fedopenid/fedopenid_baseline_code/runs/row_smoke_folder/manifest.csv",
+  "out": "fedopenid/fedopenid_framework/runs/row_pilot_v2",
+  "clients": 4,
+  "rounds": 4,
+  "steps": 5,
+  "seed": 42,
+  "rho": 0.05,
+  "delay_rounds": 1,
+  "buffer_size": 5000,
+  "queue_size": 200,
+  "omega": 0.2
+}

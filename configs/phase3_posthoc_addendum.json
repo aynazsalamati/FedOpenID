@@ -1,0 +1,11 @@
+{
+ "status": "POST-HOC EXPLORATORY ADDENDUM, written after stage-1 results and the mechanical retention decision (configs/phase3_combo_decision.json), BEFORE stage 2. NOT used for module selection.",
+ "reasons": [
+  "Stage-1 real-data S1 (x-3, 8x60) did not reproduce W-2 for V1 (0/5 captured): at 8x60 update norms exceed R=1, so fixed clipping already caps the attacker. W-2 was found at the 8x15 budget. A real-data W-2 regression check at 8x15 is therefore needed to test the robustness modules where V1 actually fails.",
+  "Shift-off reduced benign false alarms more than class-preserving shift (-7.7 vs -2.3 points); the frozen rule prefers class-preserving. A combo variant with shift off is run as a transparency sensitivity analysis only."
+ ],
+ "w2_realdata": {"protocol": "G_grouped", "rounds": 8, "steps": 15, "seeds": [42, 43, 44, 45, 46],
+                 "scenarios": {"W2_8x15_reversed_x3": ["--update-scale", "-3"], "W2_8x15_reversed_x5": ["--update-scale", "-5"], "W2_8x15_clean": []},
+                 "arms": ["V1_full", "V1_sample_count", "C_clip_median", "C_ref_geomedian", "C_ref_coordmedian", "C_ref_loo", "V2_combo"]},
+ "sensitivity_arm": {"V2_combo_shift_off": "combo flags with --shift-mode class_preserving replaced by --ablation no-shift", "runs": "G, H and all stage-1 stress scenarios"}
+}

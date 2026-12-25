@@ -1,0 +1,23 @@
+# environment and caches
+.venv/
+.pytest_tmp/
+__pycache__/
+*.pyc
+# large generated outputs: preserved by hash in ../_snapshots and RUNS_INDEX (not versioned in git)
+runs/
+historical_results/
+logs/
+data/external/
+
+data_manifests/exec_cache_ciciomt2024_test/test.pkl
+data_manifests/exec_cache_ciciomt2024_test_v2/test.pkl
+
+# dataset-derived caches: rebuild per DATA_RESTORE.md (already-tracked copies stay tracked)
+data_manifests/**/*.pkl
+data_manifests/**/development.csv.gz
+data_manifests/**/seen_holdout.csv.gz
+.env
+*.key
+
+
+data_manifests/**/*.csv.gz

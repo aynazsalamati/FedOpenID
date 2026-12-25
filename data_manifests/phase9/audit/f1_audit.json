@@ -1,0 +1,122 @@
+{
+ "files": {
+  "features_v13.json": {
+   "sha256": "7b24b7077d32cab84d39f1d6bcae0a6120eda3c10ba5efb9c05588273d7e225c",
+   "bytes": 29851,
+   "matches_SHA256SUMS": true
+  },
+  "README.md": {
+   "sha256": "38d860cc07c062bdf0cbcd161bfc188bb0d7c7fe444e1c622f6b6883ac07785c",
+   "bytes": 3534,
+   "matches_SHA256SUMS": true
+  },
+  "ciciot2023_v13.zip": {
+   "sha256": "e31f7988a2647c019c9f3fa9597070c743e8c53a2494c22498a21de9bc486deb",
+   "bytes": 5405243958,
+   "matches_SHA256SUMS": true
+  },
+  "iiot2025_v13.zip": {
+   "sha256": "d22bcc74a0df128dc311acb0e38fb78c0906e79645c0588d52a0ea991d823484",
+   "bytes": 596269533,
+   "matches_SHA256SUMS": true
+  },
+  "iiot2025_v13_sampling_frame.zip": {
+   "sha256": "0f74c1a507c4b993a682298855405efa177bdeb6005c36e35beb479b07eec9bf",
+   "bytes": 105218,
+   "matches_SHA256SUMS": true
+  },
+  "iiot2025_v13_dropped.zip": {
+   "sha256": "a2894703c7f55644fbd111f955988ff08344fbceee646ddcebf4565dd0103295",
+   "bytes": 8847,
+   "matches_SHA256SUMS": true
+  }
+ },
+ "inner_checksums": {
+  "x_ciciot2023/ciciot2023": {
+   "ok": 636,
+   "failed": 0,
+   "not_extracted": 51
+  },
+  "x_iiot2025/iiot2025": {
+   "ok": 17,
+   "failed": 0,
+   "not_extracted": 0
+  }
+ },
+ "column_roles": {
+  "feature": 209,
+  "ground_truth": 21,
+  "eval_key": 18,
+  "sampling": 13,
+  "identifier": 3,
+  "analysis": 1
+ },
+ "features_kept": 107,
+ "features_sha256": "8485adc0894c22c24dc330be4e13ae0119ec5a829f39f70731e5ee5a3db7a046",
+ "lookahead_1s_kept": [
+  "ctx_src_failed_share_10s",
+  "ctx_dst_failed_share_10s"
+ ],
+ "iiot2025_records": 10832875,
+ "pieces_in_more_than_one_capture": 0,
+ "shared_piece_names_with_ciciot2023": 0,
+ "excluded_labels_iiot2025": {
+  "MALWARE-MIRAI-PROPAGATION": 26842,
+  "WEB-SQL-INJECTION-BLIND": 26556,
+  "MITM-IMPERSONATION": 6900,
+  "WEB-XSS": 6135,
+  "BRUTEFORCE-DICTIONARY-TELNET": 4284,
+  "BRUTEFORCE-DICTIONARY-SSH": 2407,
+  "MITM-ARP-SPOOFING": 2283,
+  "MITM-IP-SPOOFING": 1576,
+  "WEB-SQL-INJECTION": 743,
+  "WEB-COMMAND-INJECTION": 646,
+  "WEB-BACKDOOR-UPLOAD": 460
+ },
+ "cross_family_records_dropped_iiot2025": 931841,
+ "per_class": [
+  {
+   "fam": "Benign",
+   "captures": 1,
+   "available": 930575,
+   "sampled": 20000,
+   "min_capture": 930575,
+   "captures_short": 0
+  },
+  {
+   "fam": "DDoS",
+   "captures": 25,
+   "available": 510628,
+   "sampled": 20000,
+   "min_capture": 2458,
+   "captures_short": 0
+  },
+  {
+   "fam": "DoS",
+   "captures": 37,
+   "available": 697872,
+   "sampled": 20000,
+   "min_capture": 400,
+   "captures_short": 1
+  },
+  {
+   "fam": "Mirai",
+   "captures": 2,
+   "available": 16334,
+   "sampled": 16334,
+   "min_capture": 7650,
+   "captures_short": 2
+  },
+  {
+   "fam": "Recon",
+   "captures": 9,
+   "available": 7666793,
+   "sampled": 20000,
+   "min_capture": 4059,
+   "captures_short": 0
+  }
+ ],
+ "test_sample_records": 96334,
+ "test_sample_sha256": "50b062b880838b4c977d6775b669523847ad6dee2695c18e9ef2c335ba3816f4",
+ "ciciot2023_roles_feasible": true
+}

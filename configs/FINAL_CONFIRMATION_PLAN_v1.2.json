@@ -1,0 +1,533 @@
+{
+ "plan_id": "FEDOPENID_FINAL_CONFIRMATION_PLAN",
+ "version": "1.2",
+ "date": "2026-12-19",
+ "status": "APPROVED FOR EXECUTION (Phase V). Confirmation requires configs/CONFIRMATION_APPROVAL.json containing this file's sha256.",
+ "title": "Federated IoT Intrusion Detection under Capture Shift: Robust Aggregation and Calibrated Novelty Reporting",
+ "supersedes": [
+  "PROPOSED_CONFIRMATORY_PLAN.json",
+  "PHASE3D_CONFIRMATION_PLAN.json (both kept unchanged as history)",
+  "FINAL_CONFIRMATION_PLAN.json v1.1 (copy: configs/FINAL_CONFIRMATION_PLAN_v1.1.json)"
+ ],
+ "corrections_applied": {
+  "1": "Raw-feature pipeline R (client-local raw 10-NN) and federated hidden-embedding pipeline F are frozen separately; aggregation hypotheses use only engine outputs; R results are never attributed to aggregation (R depends on the client allocation only).",
+  "2": "In-sample seen proxy eliminated: data_manifests/ciciot2023_grouped_dev_seen created BEFORE any Phase IV fitting (scripts/phase4_make_seen_split.py, seed 20261219): 70/15/15 fit/seen_cal/seen_test within every train capture; seen rows are absent from the engine manifest and cache. Seen rows share captures with fit rows: they measure within-capture recognition only, never capture independence.",
+  "3": "Exact hypotheses H1-H5 with nulls, alternatives, margins, worst-case missing handling and Holm; the former E1a/E2b estimation targets are now H5 (explicit FPR test) and a secondary estimate (familiar F1).",
+  "4": "SC_clipmedian (sample-count weights + median-norm clipping, no robust reference) is a mandatory matched reference and the comparator of H3.",
+  "5": "Attack configurations, client counts and budgets frozen below; the full W-2 grid (x-1, x-3, x-5 at K=4; 1-4 of 8 attackers) is included, including 4/8 where every method collapsed in development.",
+  "6": "Benign novelty false positives and Benign family misclassification are separate endpoints; attribution coverage and selective accuracy are reported together with counts of undefined cases.",
+  "7": "Primary classification metric f1_dr = macro-F1 over {DDoS, Recon} on reserved DDoS/Recon rows; DDoS and Recon F1 reported separately; no independent evaluation claimed for DoS/Mirai (absent) or Benign (single capture)."
+ },
+ "raw_root": "<RAW_DATA_ROOT>cloud-iot-ids/data/CICIoT2023/raw_csv",
+ "freeze": {
+  "code_sha256": {
+   "fedopenid/__init__.py": "f92496bc8f169d772ed282af44355011c54f4316e8856fe18087e73006660476",
+   "fedopenid/aggregation.py": "469248c9cfda379e490f6a2bdf535c9f5643f108154539b2e011e26ace15af38",
+   "fedopenid/allocation.py": "cac7907c30f8a401804dd48ac9e8729df8d05d3ba2eae5e3fc72a1a5ed91def3",
+   "fedopenid/artifacts.py": "5ba1ac4ebe52e0f53cba533b56e6319d6b97998085dc157cb62c9f1607f50f6e",
+   "fedopenid/components.py": "2160d636cd499e19e0c0ce5d2feea7b78586f029754049356a139ee69259737b",
+   "fedopenid/data/__init__.py": "743ba7eb366391fc2ccfa84266556f094533412b0d604e71cb1586e467615dad",
+   "fedopenid/data/ciciomt2024.py": "554d0a0241dd7770d5852334b86c6fc34a000413a477b32ae193b0684052ae29",
+   "fedopenid/data/ciciot2023.py": "05f806bc5966d58c10cfed24567f7fc6a737ca194cf15c08fc98a187201741aa",
+   "fedopenid/diagnostics.py": "463325fa4facbca93690a255f6f43bbcee729052d7e9321063202aa5dd50efd4",
+   "fedopenid/drift.py": "1924a4924ab64dfa3d4fddb7b37c90e3b2a0ad97dfbf1e875832cca40f51ac47",
+   "fedopenid/evaluation.py": "80717c3145d77a62f46046a93e55d55642ce862bdcaae0eebdd17840690f082a",
+   "fedopenid/hashing.py": "3c9b95e644445297b4017d311cc8c5d87581fd65bdb9d794d3f65e86db6da0f7",
+   "fedopenid/model.py": "ee2da01151ca164d921ba4e2d70f0dda1a46384571ece5da911158a1a9417d15",
+   "fedopenid/preprocessing.py": "540e406a29595a23b1ab2b77b8c3ff790d0df62ff5a8f31f6368204a78b5a092",
+   "fedopenid/provenance.py": "322398d2b102eb2f6b5d147fed5d851bcac725cc7e23c628c6cc369fa416cf66",
+   "fedopenid/schema.py": "cece346e41c2a4d7a35d43d3782414b79a7afe01af745c4fe409ac824169fbd1",
+   "fedopenid/scoring.py": "46c87933a3c3668f8d95ee3b2c1e52ce61438a925416aae410fac67472e98dfc",
+   "fedopenid/simulation.py": "3a2ed14237416bc49449329789b6494503750b04508f0bc0127a367aad7a8107",
+   "scripts/train_federated.py": "c5554524d698d35d992eeef090388e705828a2921071d755466a411fc4637130",
+   "scripts/phase4_confirmation.py": "f9314f4714eebf1ffe420db818807c56c5ce95837e442abbbfef8a27027a9cc7",
+   "scripts/phase4_make_seen_split.py": "008c671a8c46b29d9bfb5a6262dae8de57eb6690951b73b25106973d5c15f973",
+   "scripts/phase5_build_reserved_manifest.py": "92ff55981ad161af396f632e66cb707c7db2b299a1f2beb85ed43dc44a5b1352",
+   "scripts/phase5_reserved_flags.py": "65bcc22e786a76fbd1d2485da10cb7b36c45332a3d42d0f3b3b5f7c81909be61",
+   "scripts/build_grouped_manifest.py": "8f84a27a50e133e78052b6e095cd474045af11c88e252868941df6125a1baa42"
+  },
+  "data_manifest_sha256": {
+   "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv": "27f2c50867d71a2f83e5ff93184898ab6d9e77f6c2c0a04ce64f38da1d6d3d93",
+   "data_manifests/ciciot2023_grouped_dev_seen/development.csv.gz": "8f218def41693b3d0978dbba61ebd3f8104f1d76ef88fcad1d626df25af16031",
+   "data_manifests/ciciot2023_grouped_dev_seen/cache_metadata.json": "45d7c11df94d1c2f6457951777f5ba459b0acf3e264eb62e3f05ef88c1dc14bf",
+   "data_manifests/ciciot2023_grouped_dev_seen/seen_holdout.csv.gz": "122738f92826ad739b0cdc090448b07330799196beb86f167e0db9f3807e5b7b",
+   "data_manifests/ciciot2023_grouped_dev_seen/split_metadata.json": "ec155caa784ef452b4314ec80cf20da7032c2a9cd605b90ef62f18f698c4d9f1",
+   "data_manifests/ciciot2023_source_sha256.json": "60cd1c32ceca0295db10cba68346c832db79533baf542fea5035b28d09ede135",
+   "configs/label_mapping.json": "24d1db468d2e11bdd2ad5c7bfcf9d41d4970069720cdec0d0569037c968d9824",
+   "configs/feature_harmonization.csv": "7a911dc8c017ba0714ef880da9a196815e9472b44fd019ae7d83c90aa3dba65f",
+   "configs/feature_schema.json": "ce6dd47f6a0355ded6a7371cdaa330b851eb9c6f9967254add108ca9cc749560",
+   "data_manifests/ciciot2023_grouped_confirm/manifest.csv": "f39dc474909412047961e7700e02c1f01a37136706791ca5a5e95508d0dfae72",
+   "data_manifests/ciciot2023_grouped_confirm/reserved_metadata.json": "ce7759d1e0d12316b18457d536829c371525c9df674579dc1434ebdaa053621e",
+   "data_manifests/ciciot2023_grouped_confirm/reserved_row_flags.csv": "60bab9e19b2f20d48847b4745acc4cdedee13e9affc3ed1768e743ef4f113b1e",
+   "data_manifests/ciciot2023_grouped_confirm/counts.csv": "39f4299cec87b1943700ec8511b51b0883df29f1844849d921262210f72b5e73",
+   "data_manifests/ciciot2023_grouped_confirm/reserved_overlap_checks.csv": "1fc8d5b3fa005d0ad292f6d6e7b19974394f4d023e934b0cf9aba453514866f0",
+   "configs/grouped_dev_protocol.json": "a34611af90725b759d65077aba59013900267a2a71f6117a67cd2ca644aa5140"
+  },
+  "manifest": "per mode: modes.<mode>.manifest",
+  "seen_holdout": "data_manifests/ciciot2023_grouped_dev_seen/seen_holdout.csv.gz",
+  "source_sha256": "data_manifests/ciciot2023_source_sha256.json",
+  "engine_defaults_equal_V1": "verified by tests and legacy equivalence"
+ },
+ "final_candidate": {
+  "aggregation": "V2 = --clip-mode median --reference-mode geomedian_ema --shift-mode off (V2_FINAL_CANDIDATE_SPEC.md)",
+  "novelty_F": "pipelines.F_federated_hidden_embedding",
+  "novelty_R": "pipelines.R_raw_feature_local"
+ },
+ "fixed_config": {
+  "rho": 0.05,
+  "scenario": "noniid_drift",
+  "class_balance": true,
+  "hidden": [
+   32
+  ],
+  "xi": 0.2,
+  "exponent": 1.0,
+  "score_mode": "prototype"
+ },
+ "arms": {
+  "V2": [
+   "--clip-mode",
+   "median",
+   "--reference-mode",
+   "geomedian_ema",
+   "--shift-mode",
+   "off"
+  ],
+  "V1_full": [],
+  "SC_matched": [
+   "--ablation",
+   "sample-count",
+   "--shift-mode",
+   "off"
+  ],
+  "SC_clipmedian": [
+   "--ablation",
+   "sample-count",
+   "--clip-mode",
+   "median",
+   "--shift-mode",
+   "off"
+  ],
+  "FedAvg": [
+   "--ablation",
+   "fedavg"
+  ],
+  "RA_geomedian": [
+   "--ablation",
+   "sample-count",
+   "--shift-mode",
+   "off",
+   "--aggregator",
+   "geomedian"
+  ],
+  "Central": [
+   "--reference",
+   "central"
+  ]
+ },
+ "clean_only_arms": [
+  "Central"
+ ],
+ "scenarios": {
+  "clean_K4_8x60": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 60,
+   "flags": [],
+   "attack": false,
+   "attackers": 0
+  },
+  "clean_K4_8x15": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [],
+   "attack": false,
+   "attackers": 0
+  },
+  "clean_K8_8x15": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [],
+   "attack": false,
+   "attackers": 0
+  },
+  "rev_x1_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-1"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "rev_x3_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "rev_x5_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-5"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "att1of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "1"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "att2of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "2"
+   ],
+   "attack": true,
+   "attackers": 2
+  },
+  "att3of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "3"
+   ],
+   "attack": true,
+   "attackers": 3
+  },
+  "att4of8_x3": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "4"
+   ],
+   "attack": true,
+   "attackers": 4
+  },
+  "dir01_clean_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--allocation",
+    "dirichlet",
+    "--alpha",
+    "0.1",
+    "--repair",
+    "random_donor"
+   ],
+   "attack": false,
+   "attackers": 0
+  },
+  "dir01_x3_K4": {
+   "clients": 4,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--allocation",
+    "dirichlet",
+    "--alpha",
+    "0.1",
+    "--repair",
+    "random_donor",
+    "--update-scale",
+    "-3"
+   ],
+   "attack": true,
+   "attackers": 1
+  },
+  "part05_clean_K8": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--participation",
+    "0.5"
+   ],
+   "attack": false,
+   "attackers": 0
+  },
+  "part05_x3_K8": {
+   "clients": 8,
+   "rounds": 8,
+   "steps": 15,
+   "flags": [
+    "--participation",
+    "0.5",
+    "--update-scale",
+    "-3",
+    "--attack-clients",
+    "1"
+   ],
+   "attack": true,
+   "attackers": 1
+  }
+ },
+ "attack_model": "non-adaptive: attacker clients 0..n-1 multiply their honest local update by update_scale every round; no collusion, no adaptation",
+ "pipeline_scenarios": [
+  "clean_K4_8x60"
+ ],
+ "pipelines": {
+  "F_federated_hidden_embedding": {
+   "k": 10,
+   "rho": 0.05,
+   "attribution_target": 0.8,
+   "definition": "embedding = hidden layer of the federated model; novelty score = 10th-NN distance to the owning client's own training-row embeddings; tau_nov per client = (1-rho) order statistic of its seen_cal rows (pooled seen_cal if a client owns none); familiar family = model argmax; attribution confidence = max softmax; tau_att = smallest threshold with selective accuracy >= 0.80 on cal-role rows flagged novel (inf if unattainable)"
+  },
+  "R_raw_feature_local": {
+   "k": 10,
+   "rho": 0.05,
+   "attribution_target": 0.8,
+   "definition": "client-local median imputation, signed log1p and z-score fitted on the client's own training rows; 10th-NN distance to them; 10-NN majority vote and vote-fraction confidence; thresholds as F. Independent of the aggregation rule; evaluated on the same runs only for convenience."
+  },
+  "seen_ownership": "each seen row is owned by a client drawn with probability proportional to that client's share of the row's source capture (seed + 777)",
+  "outputs": [
+   "familiar: family X",
+   "novel: likely family X",
+   "novel: family uncertain"
+  ],
+  "never": "unknown family"
+ },
+ "evaluation": {
+  "dr_families": [
+   "DDoS",
+   "Recon"
+  ],
+  "benign": "Benign_Final reserved segment: non-independent (single capture)",
+  "absent": [
+   "DoS",
+   "Mirai"
+  ]
+ },
+ "modes": {
+  "rehearsal": {
+   "purpose": "DEVELOPMENT-ONLY validation of code, endpoints and statistics; results are not evidence",
+   "seeds": [
+    42,
+    43,
+    44
+   ],
+   "data_args": [
+    "--prepared-dev",
+    "data_manifests/ciciot2023_grouped_dev_seen",
+    "--manifest",
+    "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv",
+    "--development"
+   ],
+   "cache": "data_manifests/ciciot2023_grouped_dev_seen/development.csv.gz",
+   "evaluation_groups": [
+    "DDoS-SlowLoris",
+    "DDoS-ICMP_Fragmentation",
+    "VulnerabilityScan",
+    "Benign_Final"
+   ],
+   "output_dir": "runs/phase4/rehearsal",
+   "manifest": "data_manifests/ciciot2023_grouped_dev_seen/manifest.csv",
+   "evaluation_role": "val",
+   "row_flags": null
+  },
+  "confirm": {
+   "purpose": "single confirmatory execution after approval",
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009,
+    1010,
+    1011,
+    1012,
+    1013,
+    1014,
+    1015,
+    1016,
+    1017,
+    1018,
+    1019
+   ],
+   "data_args": [
+    "--data",
+    "<RAW_DATA_ROOT>cloud-iot-ids/data/CICIoT2023/raw_csv",
+    "--manifest",
+    "data_manifests/ciciot2023_grouped_confirm/manifest.csv",
+    "--source-sha256",
+    "data_manifests/ciciot2023_source_sha256.json",
+    "--known-only"
+   ],
+   "evaluation_groups": [
+    "DDoS-HTTP_Flood",
+    "DDoS-SynonymousIP_Flood",
+    "Recon-HostDiscovery",
+    "Benign_Final"
+   ],
+   "output_dir": "runs/confirmation",
+   "manifest": "data_manifests/ciciot2023_grouped_confirm/manifest.csv",
+   "evaluation_role": "test",
+   "row_flags": "data_manifests/ciciot2023_grouped_confirm/reserved_row_flags.csv"
+  }
+ },
+ "statistical_analysis_plan": {
+  "unit": "seed (paired across arms: same allocation, initialisation and batch order)",
+  "seed_caveat": "20 seeds are training-variability replicates on one split, NOT independent external confirmation",
+  "alpha_familywise": 0.05,
+  "multiplicity": "Holm over H1-H5 using the one-sided paired/one-sample t-test p-values; exact (n<=16) or 100,000-draw Monte-Carlo sign-flip p reported as robustness",
+  "primary_hypotheses": {
+   "H1": {
+    "statement": "O3 clean non-inferiority: mean_seed[f1_dr(V2) - f1_dr(V1_full)] > -0.02 in clean_K4_8x60",
+    "type": "paired_difference",
+    "metric": "f1_dr",
+    "arm": "V2",
+    "comparator": "V1_full",
+    "scenarios": [
+     "clean_K4_8x60"
+    ],
+    "null_value": -0.02,
+    "alternative": "greater"
+   },
+   "H2": {
+    "statement": "O3 robustness vs V1: per-seed mean over the 7-scenario attack grid of f1_dr(V2) - f1_dr(V1_full) > 0",
+    "type": "paired_difference",
+    "metric": "f1_dr",
+    "arm": "V2",
+    "comparator": "V1_full",
+    "scenarios": [
+     "rev_x1_K4",
+     "rev_x3_K4",
+     "rev_x5_K4",
+     "att1of8_x3",
+     "att2of8_x3",
+     "att3of8_x3",
+     "att4of8_x3"
+    ],
+    "null_value": 0.0,
+    "alternative": "greater"
+   },
+   "H3": {
+    "statement": "O3 contribution beyond clipping: per-seed grid mean of f1_dr(V2) - f1_dr(SC_clipmedian) > 0",
+    "type": "paired_difference",
+    "metric": "f1_dr",
+    "arm": "V2",
+    "comparator": "SC_clipmedian",
+    "scenarios": [
+     "rev_x1_K4",
+     "rev_x3_K4",
+     "rev_x5_K4",
+     "att1of8_x3",
+     "att2of8_x3",
+     "att3of8_x3",
+     "att4of8_x3"
+    ],
+    "null_value": 0.0,
+    "alternative": "greater"
+   },
+   "H4": {
+    "statement": "O2 sensitivity: mean_seed F_tpr_dr(V2) > 0.50 in clean_K4_8x60 (reserved DDoS/Recon rows flagged novel)",
+    "type": "one_sample",
+    "metric": "F_tpr_dr",
+    "arm": "V2",
+    "scenarios": [
+     "clean_K4_8x60"
+    ],
+    "null_value": 0.5,
+    "alternative": "greater",
+    "worst_case_if_missing": 0.0
+   },
+   "H5": {
+    "statement": "O2 false-positive control: mean_seed F_fpr_seen(V2) < 0.10 on seen_test in clean_K4_8x60",
+    "type": "one_sample",
+    "metric": "F_fpr_seen",
+    "arm": "V2",
+    "scenarios": [
+     "clean_K4_8x60"
+    ],
+    "null_value": 0.1,
+    "alternative": "less",
+    "worst_case_if_missing": 1.0
+   }
+  },
+  "secondary_exploratory": [
+   "per-scenario f1_dr, f1_DDoS, f1_Recon for every arm; V2 - SC_matched, - FedAvg, - RA_geomedian, - Central (two-sided, Holm within family)",
+   "capture rate per scenario",
+   "F/R familiar F1 on seen_test (target estimate 0.80; reported with CI, not tested)",
+   "F/R AUROC(reserved DR vs seen_test), per-family TPR",
+   "attribution coverage and selective accuracy with number of undefined seeds; sensitivity with undefined = 0",
+   "Benign: novelty false-positive rate and familiar misclassification rate, separately; closed-set Benign misclassification",
+   "R pipeline endpoints (aggregation-independent)",
+   "clean cost under Dirichlet 0.1 and 50% participation"
+  ],
+  "missing_and_failed_runs": "each failed run is rerun once with the identical command; if still failed: candidate value = 0 (f1, tpr) or 1 (fpr), comparator value = comparator's best observed seed value (worst case for the candidate); complete-case results reported as sensitivity",
+  "undefined_metrics": "selective accuracy is undefined when no row is attributed: recorded as undefined, counted per arm, excluded from means, sensitivity with 0; primary metrics are always defined (F1 with zero_division=0)",
+  "estimates": "mean, 95% t-CI, dz; bootstrap CI (10,000 seed resamples) as sensitivity"
+ },
+ "claims_policy": {
+  "allowed_if_confirmed": "statements restricted to the tested non-adaptive attack model, the CICIoT2023 reserved DDoS/Recon capture groups and the frozen candidate",
+  "never": [
+   "unknown attack family identification",
+   "general Byzantine robustness",
+   "adaptive or colluding attackers",
+   "DoS/Mirai held-out capture performance",
+   "Benign capture independence",
+   "external generalisation (requires EXTERNAL_EVALUATION_PROTOCOL.md on CICIoMT2024)"
+  ]
+ },
+ "external_evaluation": "EXTERNAL_EVALUATION_PROTOCOL.md (CICIoMT2024; required, separate approval)",
+ "change_log": [
+  {
+   "version": "1.1",
+   "date": "2026-12-19",
+   "before_any_confirmation": true,
+   "change": "Central reference excluded from partial-participation scenarios (engine rejects participation for a central reference; found by the development rehearsal: 3 failed runs part05_clean_K8/Central). No hypothesis, endpoint, scenario or other arm changed."
+  },
+  {
+   "version": "1.2",
+   "date": "2026-12-19",
+   "before_any_confirmation": true,
+   "approved_by_user": true,
+   "change": "(1) Reserved test manifest built and hash-pinned (scripts/phase5_build_reserved_manifest.py; frozen grouped-protocol sampler, seed 2027; Benign 118, DDoS 1250, Recon 1000 = 2,368 rows). (2) Evaluation restricted to the mode evaluation_role (confirm: test rows only); per-run isolation assertions. (3) Per-capture secondary endpoints incl. overlap-excluded sensitivity. (4) Implementation requirement found pre-access: the engine refuses test-mode evaluation without unknown-family rows; confirm passes --known-only, verified on development data to leave the trained model, client assignment, calibration and predicted_known bit-identical (only the engine reject flag, unused by any plan endpoint, changes). Algorithm, parameters, scenarios, hypotheses, margins, statistics and acceptance criteria unchanged."
+  }
+ ],
+ "clean_only_arms_rule": "Central runs only in scenarios without attack and without partial participation",
+ "secondary_per_capture": {
+  "definition": "per reserved capture (DDoS-HTTP_Flood, DDoS-SynonymousIP_Flood, Recon-HostDiscovery, Benign_Final segment): n; closed-set recall; capture F1 = 2TP/(2TP+FP+FN) with FN = capture rows not predicted as its family and FP = evaluation rows of the other DDoS/Recon family predicted as this family; F_/R_ novelty detection rate (Benign: novelty false-positive rate; misclassification rate). Each also as _nooverlap, excluding rows whose exact feature vector occurs in any development-role file (reserved_row_flags.csv). Descriptive only; not part of H1-H5.",
+  "variability": "Seed-level CIs and tests reflect training-seed variability conditional on the fixed reserved captures (3 capture-independent attack captures, 1 non-independent Benign segment). Capture-level evidence is n=3 and is reported descriptively per capture; no capture-level inference is claimed."
+ }
+}

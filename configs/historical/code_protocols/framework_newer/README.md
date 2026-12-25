@@ -1,0 +1,62 @@
+# FedOpenID research prototype
+
+
+
+## Real-data federated pilot
+
+Run from the workspace root (PowerShell):
+
+```
+& .\fedopenid\fedopenid_baseline_code\.venv\Scripts\python.exe .\fedopenid\fedopenid_framework\train_federated.py --data .\fedopenid\fedopenid_baseline_code\data\ciciot2023 --manifest .\fedopenid\fedopenid_baseline_code\runs\row_smoke_folder\manifest.csv --out .\fedopenid\fedopenid_framework\runs\row_pilot --rounds 4 --steps 5
+```
+
+The manifest specifies disjoint roles and known versus held-out unknown families. Each role/family is distributed among simulated clients. Training samples arrive in a random, simulated order; each round grows the local verified training buffer. Monitoring uses a fixed client reference and baseline quantile. The global model is recalibrated on separate local calibration sets after each update. Outputs include per-round statistics, test predictions, aggregate metrics, model parameters and run configuration. The trained model NPZ also contains preprocessing statistics and client thresholds. The manifest itself is an input and should be archived with each experiment.
+
+Limitations: this is a single-process simulation, not a distributed deployment. Preprocessing is fitted centrally on the initial simulated development samples, so this does not demonstrate raw-data privacy. Client assignment and sample arrival are simulated, not real device identities or temporal order. The simulator provides a fixed round-based delay for newly arriving training labels (`--delay-rounds`), a bounded recent training buffer (`--buffer-size`) and an in-memory bounded queue of rejected current-window sample identifiers (`--queue-size`). Initial development samples are assumed verified; validation and calibration sets are fixed rather than arriving over time. The queue never enters training automatically. The rejection alarm uses `--omega` (default 0.2), an illustrative value that must be selected on development data. Monitoring baseline uses only three windows; message version checking, dropouts, and an ablation harness are not implemented. The provided manifest uses row splitting and can share correlated flows across splits. Do not treat pilot metrics as publication evidence. Independently audit source grouping, labels, duplicate handling and temporal provenance; select a development protocol before assessing test results. Existing manifests are trusted and their row identities are not rehashed against changed input files.
+
+The initial development/reference data precede simulated arrivals; arrival order is randomly assigned and does not represent observed capture time. Per-client test results are stored in per_client_metrics.csv. Per-round logs include drift and rejection alarms and queue size.
+`--ablation` supports full, no-consistency, no-quality, no-shift and fedavg. The FedAvg option uses sample-count weights, uniform local sampling and no clipping; these are exploratory comparisons, not a complete publication protocol.
+The online monitoring windows currently come from the known training stream, not a realistic mixed traffic stream. Held-out unknown samples are evaluated only after training and never enter the queue. The script does not currently evaluate queue detection delay or online unknown alerts.
+
+## Exploratory file-disjoint development split
+
+`make_file_manifest.py` reassigns the already sampled baseline manifest by source file, holding BruteForce as development unknown and Web/Spoofing as test unknown. For example:
+
+```
+python fedopenid/fedopenid_framework/make_file_manifest.py --input fedopenid/fedopenid_baseline_code/runs/row_smoke_folder/manifest.csv --out fedopenid/fedopenid_framework/splits/file_pilot
+python fedopenid/fedopenid_framework/train_federated.py --data fedopenid/fedopenid_baseline_code/data/ciciot2023 --manifest fedopenid/fedopenid_framework/splits/file_pilot/manifest.csv --out fedopenid/fedopenid_framework/runs/file_development --rounds 8 --steps 15 --development
+```
+
+Development mode filters out test rows before reading CSVs. Its known evaluation set is also used for client quality, so known-class development metrics are optimistic. The file split is not necessarily a capture-session split, and sampling originated from the earlier row-level pilot manifest. That pilot has already been evaluated on Web, Spoofing and BruteForce; therefore the new test is NOT pristine. It cannot provide an unbiased final estimate after model choices informed by those earlier results. Before publication define a fresh held-out family/dataset or otherwise independent final test, verify provenance and session disjointness, and specify all decisions before evaluating it. Assigning groups by file is only a practical exploratory control, not proof of independence. Some fine attack types have only one file and will therefore be absent from some known-class splits.
+
+## Development-only score comparison
+
+`compare_scores.py --data ... --manifest ... --run ...` compares maximum-softmax unknownness, negative log-sum-exp energy, and the squared diagonal standardized distance from the nearest known-class hidden-layer prototype. Prototypes and pooled within-class diagonal variances use verified training samples; the latter have a 1e-4 variance floor. The model and preprocessing are fixed to the existing run, and separate client calibration sets yield per-method order-statistic thresholds. The comparison filters out test data, and results are written to `score_comparison.json` and `score_calibration.csv` in the run folder. The prototype calculation is a pooled single-process research simulation; it is not privacy-preserving federation or part of the base method in section 4. Any adoption requires specifying how to compute and communicate prototypes and separately evaluating the variant. Energy is sensitive to logit scale; no temperature tuning is performed. Development uses one unknown family and known validation samples that also influence local quality, so its rankings may not generalize.
+
+## Federated prototype option
+
+Use `--score-mode prototype` to select the prototype-distance extension, or `--score-mode softmax` for the section 4 base method. At each model version every client computes per-class counts, sums, and sums of squares of its current verified bounded training-buffer embeddings using the same global encoder. The simulated server adds these statistics and computes global means and pooled diagonal within-class variance (floor 1e-4). If any known class is missing globally, the run stops rather than silently inventing a prototype. Clients calibrate on their own known calibration sets, and rescore whenever the model/prototypes change. Unknown flags do not become training labels. The resulting prototypes, pooled variance and counts are stored in model.npz.
+
+This is a synchronous single-process simulation; it does not implement networking, secure aggregation, differential privacy, version checks, message failures or privacy guarantees. Statistics and class counts can reveal information. It requires clients to compute and exchange an extra set of class-wise statistics before monitoring and again after each model update, increasing communication and computation beyond the base method. The existing shared preprocessing remains centrally fitted. The comparison uses only the currently verified bounded buffers, so results can differ from compare_scores.py, which used the full sampled training set after training. This extension needs its own methodological description and independent experiments before being included as part of the paper's proposed method.
+
+## Paired multi-seed development experiment
+
+`prepare_development.py` writes a local gzip cache for train, validation, calibration and development-unknown rows only. The cache contains traffic feature data and must be protected like the underlying dataset. Manifest and cache checksums are verified on use; changes to source CSVs after cache creation are not detected. Recreate the cache after changing the dataset.
+
+`run_development_repeats.py --data <dataset> --manifest <manifest> --cache <cache-directory> --out <output-directory>` runs softmax and prototype scoring on the same simulated clients and random seeds (default 42, 43, 44) in development mode, verifies paired model parameters are identical, and saves per-seed results, sample standard deviations and paired differences. These repeated seeds vary simulated assignment, order and initialization, not the source-file partition. They are not independent captures or a substitute for an untouched final test. Validation data contributes to client quality and is reused for known development evaluation. No hyperparameter selection or result-driven reruns are performed automatically.
+
+## Development ablations
+
+`run_development_ablations.py` evaluates prototype scoring with full adaptive weights and the `no-consistency`, `no-quality`, `no-shift`, and `fedavg` variants across paired simulation seeds. The no-shift variant disables the extra shift-triggered forgetting increment but still computes and logs the shift alarm and retains base recency weighting. The FedAvg comparison simultaneously changes aggregation weighting, removes clipping, and uses uniform local sampling; it is a compound baseline, not a single-factor ablation. Each output contains individual runs and paired differences, with a fixed exploratory file split and one development unknown family. Differences describe this setup and are not evidence of causal generalization across datasets.
+
+## Exploratory non-IID and simulated class-order drift
+
+`--scenario noniid_drift` distributes each known training family across simulated clients using a Dirichlet draw with concentration 0.5. Validation, calibration and development-unknown assignment remain balanced across clients. After the randomly selected initial development portion, each client's remaining known training stream is sorted by class index to induce artificial changes in class proportions over simulated rounds. `scenario_counts.csv` records initial, early and late class counts for each client. This is label-prior ordering, not observed temporal drift or actual client identities. The baseline drift reference uses only three windows, and preprocessing is centrally fitted on the initial simulated development rows. Results are exploratory and not an unbiased online evaluation. Use `--scenario noniid_drift` with run_development_ablations.py for the same variants and paired random seeds.
+
+Preprocessing update: median imputation and scaling use only initial simulated development rows, listed in preprocessing_initial_rows.csv. This is still centralized in a single-process simulation and uses an artificial initial period, not verified real timestamps. Runs produced before this update used all training rows and are not directly comparable.
+
+Each new run writes per_family_metrics.csv, including known-class accuracy before rejection and the combined correct-and-accepted rate. metrics.json also reports known-class macro-F1 before rejection and the benign alert rate (any non-benign prediction or rejection among benign examples). These are evaluation metrics and do not imply alerts have been deployed. Validation known-class metrics are exploratory because the same validation examples contribute to client aggregation quality.
+
+`--class-balance` is an optional training modification: within each client buffer, sampling probability is proportional to recency weight divided by that class's local count. It changes the section 4 base local objective, and exact class totals can differ because recency weights vary. It cannot train classes absent from a client's buffer. `run_balance_comparison.py` runs a fixed development-only comparison of this option for seeds 42, 43 and 44. Its outputs do not establish final-test performance; known validation data also contributes to quality weighting.
+
+Evaluation assignment update: test and development-unknown samples are now assigned independently of their family labels using a separate random generator. Validation/calibration assignment remains stratified using known labels. Earlier results used label-stratified evaluation assignment and must not be treated as directly comparable. This still simulates assignment rather than using real device provenance. `compare_scores.py` only supports balanced client assignment and cannot faithfully reconstruct runs created before the assignment update; rerun training before using it.

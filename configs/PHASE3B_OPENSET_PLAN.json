@@ -1,0 +1,32 @@
+{
+ "plan_id": "PHASE3B_OPENSET_INVESTIGATION",
+ "status": "FROZEN before execution (hash in configs/PHASE3B_OPENSET_PLAN.sha256)",
+ "date": "2026-12-19",
+ "evidence_label": "DEVELOPMENT-ONLY. The only unknown family scored is BruteForce (DictionaryBruteForce, one capture, dev_unknown role). Any use of BruteForce results to choose among candidates is DEVELOPMENT-ONLY SELECTION and is not evidence of generalisation to other unknown families. Reserved grouped-test captures, Web/Spoofing and CICIoMT2024 are not accessed.",
+ "data_rules": ["All score statistics (class means, covariances, PCA bases, kNN banks, SupCon encoder) are fitted on known TRAINING rows only", "Thresholds are calibrated on known CALIBRATION rows only", "Known evaluation rows = val role; unknown evaluation rows = dev_unknown role (BruteForce)"],
+ "checkpoints": {"source": "runs/phase3b/verification/{G_clean_K4_8x60,H_clean_K4_8x60}/{V1_full,V2_primary}__seed{42..46}", "note": "identical checkpoints for all scores; no retraining except the central SupCon feasibility encoder"},
+ "candidates": {
+  "msp": "1 - max softmax (Hendrycks & Gimpel 2017)",
+  "energy": "-logsumexp(logits) (Liu et al. 2020)",
+  "proto_diag": "V1 score: min shared-diagonal Mahalanobis to class means",
+  "proto_cosine": "1 - max cosine to class means",
+  "mahal_tied": "min Mahalanobis, pooled within-class covariance + ridge 1e-3*mean diag (Lee et al. 2018)",
+  "mahal_cc_lw": "min class-conditional Mahalanobis, per-class Ledoit-Wolf shrinkage covariance (Ledoit & Wolf 2004), score includes 0.5*logdet",
+  "knn_emb": "k-th (k=10) NN distance of L2-normalised embeddings to the scoring client's OWN training rows (Sun et al. 2022; federated-feasible: local bank)",
+  "pca_recon_cc": "residual norm after projection on the predicted class's PCA subspace (95% variance) of training embeddings",
+  "input_knn": "k-th (k=10) NN distance in standardised INPUT space to the client's own training rows (model-free; tests whether the features carry the information)",
+  "supcon_knn": "FEASIBILITY DIAGNOSTIC ONLY (central, not federated): numpy MLP 37-64-32 trained with SupCon loss (Khosla et al. 2020), tau=0.1, 1500 Adam steps lr 1e-3, class-balanced batches of 512, known training rows only; score = k-th (k=10) NN distance to the pooled training bank"
+ },
+ "threshold_modes": {"global_client": "per-client (1-rho) order statistic of the client's own calibration scores (V1 rule)", "class_conditional": "per-true-class (1-rho) order statistic over pooled calibration rows; reject if score > threshold of the predicted class (Sadinle, Lei & Wasserman 2019 style)"},
+ "rhos": [0.05, 0.10],
+ "metrics": ["unknown_auroc", "unknown_auprc", "unknown_recall", "known_rejection_rate (actual FRR on val)", "benign_false_alarm_rate", "open_set_macro_f1", "known_macro_f1_before_rejection", "known_macro_f1_without_benign", "tpr_at_5pct_fpr (oracle threshold on val; diagnostic only)", "auroc_vs_<family>"],
+ "diagnostics": ["per-feature KS: BruteForce vs known-train; each known-val capture group vs same-family train", "development-only separability classifiers (HistGradientBoosting, 5-fold CV AUROC): BruteForce vs known-val; BruteForce vs known-train; per family train-captures vs val-captures", "input-space kNN distance per fine group", "embedding within/between-class distances and Fisher ratio (train, val, BruteForce)", "calibration transfer: nominal rho vs realised FRR on val", "per-round AUROC on checkpoints (proto_diag, mahal_tied, energy, knn_emb)", "BruteForce predicted-class distribution and known confusion"],
+ "retention_rule_meaningful_open_set": {
+  "R1": "G mean AUROC >= 0.60 and 95% t-CI lower bound > 0.50 (5 seeds, V2_primary checkpoints; V1 reported alongside)",
+  "R2": "G unknown recall >= 0.20 at calibrated rho=0.05 (either threshold mode) with realised known FRR <= 0.15",
+  "R3": "G benign false-alarm rate <= that of proto_diag/global_client + 0.05",
+  "R4": "H AUROC not lower than proto_diag on H by more than 0.05",
+  "R5": "federated feasibility: supcon_knn cannot be retained as a deployable candidate (central diagnostic); input_knn only as a local-bank score",
+  "decision": "A candidate is 'meaningful' only if R1-R5 all hold. If none qualifies, the report states that no meaningful open-set performance was obtained on grouped development data and recommends revising the research question and/or feature representation. Not selected on a single metric."
+ }
+}

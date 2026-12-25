@@ -1,0 +1,53 @@
+{
+ "plan_id": "PHASE3C_OPENSET_REPRESENTATION_SUBTYPE_GENERALIZATION",
+ "status": "FROZEN before execution (sha256 in configs/PHASE3C_REPRESENTATION_PLAN.sha256)",
+ "date": "2026-12-19",
+ "base_commit": "449346f (preserved; no earlier output is modified)",
+ "instruction_note": "No separate written Phase III-C brief exists in the project or session record; this plan implements the priorities stated in the Phase III-C start message (subtype-holdout training, hierarchical representations, unseen-known-subtype vs unknown-family discrimination) and the Phase III-B recommendations (OPEN_SET_FAILURE_ANALYSIS.md section 6).",
+ "evidence_label": "DEVELOPMENT ONLY. Data: CICIoT2023 grouped development cache (roles train, val, cal, dev_unknown). Reserved grouped-test captures, Web/Spoofing and CICIoMT2024 are not accessed. Not confirmatory.",
+ "question": "Can a representation learned from known training subtypes accept UNSEEN SUBTYPES of known families (assigning the correct family) while rejecting UNSEEN FAMILIES? (hierarchical novelty: Lee et al., CVPR 2018)",
+ "protocol": {
+  "design": "Leave-one-family-out (LOFO) folds over the four attack families. In fold F, family F is a pseudo-unknown family: none of its rows (any role) is used for training, statistics or calibration. The remaining families (and Benign) are known.",
+  "folds": ["DDoS", "DoS", "Mirai", "Recon"],
+  "fit_rows": "train-role rows of known families, minus a stratified 20% per fine subtype held out as the SEEN-SUBTYPE test set (seeded)",
+  "calibration_rows": "cal-role rows of known families (capture groups/subtypes unseen in training)",
+  "evaluation_sets": {
+   "unseen_known_subtype": "val-role rows of known families (subtypes never seen in training; Benign val is a different segment of the same capture and is labelled non-independent)",
+   "seen_known_subtype": "the 20% held-out train-role rows",
+   "unknown_family": "all rows of family F (all roles)",
+   "unknown_bruteforce": "dev_unknown rows (BruteForce); secondary, reported per fold, never used alone for acceptance"
+  },
+  "preprocessing": "x -> sign(x)*log1p(|x|), then z-score with mean/sd of the fold's fit rows only (sd floor 1e-6)",
+  "seeds": [42, 43, 44, 45, 46],
+  "pairing": "for a given fold and seed, every method uses the same fit/held-out split, initial weights and batch RNG seed",
+  "setting": "central (pooled) training of the representation, as a feasibility stage. Phase III-B showed the open-set failure is independent of the aggregator; federated integration of a method is deferred to a later phase and only if it is accepted here."
+ },
+ "architecture_and_budget": "identical for every learned method: MLP 37-64-32 (ReLU hidden, linear 32-d embedding), Adam lr 1e-3, 1500 steps, about 320 rows per step, no early stopping, no tuning",
+ "methods": {
+  "M0_input_knn": "model-free: 10th-NN distance in preprocessed input space to the fit rows (matched model-free baseline)",
+  "B0_family_ce": "flat cross-entropy over known families, class-balanced batches (matched learned baseline; the V1 training objective at this architecture)",
+  "B1_family_supcon": "supervised contrastive loss (Khosla et al. 2020), tau 0.1, family labels (Phase III-B diagnostic, now under LOFO)",
+  "H1_hier_ce": "hierarchical multi-task: family CE head + subtype CE head on the shared embedding (equal weights); subtype labels = fine labels of training captures",
+  "H2_proto_subtype_holdout": "prototypical episodes (Snell et al. 2017): per family, support rows come from all-but-one training subtype and query rows from the held-out subtype (families with one training subtype: support and query are disjoint rows of that subtype); loss = CE over negative squared distances to family prototypes. Trains 'unseen subtype -> own family prototype'.",
+  "H3_proto_subtype_holdout_oe": "H2 plus a family-holdout open-set term (PEELER, Liu et al. CVPR 2020): in each episode one known attack family is removed from the prototypes and its query rows get loss = -entropy of the softmax over the remaining prototypes, weight 0.5"
+ },
+ "scores": {
+  "primary": "proto_dist: min squared Euclidean distance of the embedding to the family means of the fit rows",
+  "secondary": ["knn10: 10th-NN Euclidean distance to fit-row embeddings", "mahal_tied: min Mahalanobis with pooled within-family covariance + ridge 1e-3*mean diag", "emb_norm: embedding L2 norm (pre-registered test of the Phase III-B post-hoc hypothesis, now on unknown families not used to generate it)"],
+  "multiplicity_note": "acceptance uses the primary score only; a secondary score meeting the criteria is reported as exploratory and needs a fresh stage"
+ },
+ "metrics": {
+  "primary": "AUROC_family = AUROC(unknown_family vs unseen_known_subtype)",
+  "secondary": ["AUPRC_family", "AUROC(unknown_family vs seen_known_subtype)", "AUROC(BruteForce vs unseen_known_subtype)", "unseen-subtype family macro-F1 (closed-set generalisation; nearest family prototype for H2/H3, argmax family head otherwise)", "seen-subtype family macro-F1", "recall of unknown_family at the 95th-percentile calibration threshold (rho 0.05) and realised FRR on unseen_known_subtype", "Benign false-alarm rate (Benign val rows rejected or not classed Benign)", "per-unseen-subtype rejection rate", "train time"]
+ },
+ "statistics": "unit = seed (fold-averaged) for pooled contrasts: paired differences vs B0 over 5 seeds, mean, 95% t-CI, exact sign-flip p (min 0.0625); Holm across the 4 learned contrasts on the primary metric. Per-fold means and SDs reported separately. Folds are not independent replications.",
+ "acceptance_criteria": {
+  "A1": "mean AUROC_family (primary score) >= 0.70 over the 4 folds, and >= 0.60 in at least 3 of 4 folds",
+  "A2": "paired improvement over B0 in AUROC_family >= +0.05 with 95% t-CI lower bound > 0",
+  "A3": "unseen-subtype family macro-F1 not lower than B0 by more than 0.02 (mean over folds)",
+  "A4": "unknown_family recall >= 0.30 at the calibrated threshold with realised unseen-subtype FRR <= 0.15 (fold means)",
+  "A5": "AUROC(BruteForce vs unseen known) >= 0.50 (sanity, fold mean)",
+  "decision": "A method is ACCEPTED for federated integration only if A1-A5 all hold. If no method is accepted, the report states so and recommends the next revision; no criterion is relaxed after results are seen.",
+  "H_norm": "pre-registered hypothesis test: emb_norm AUROC_family >= 0.60 (mean over folds) on B0; reported as supported or not supported"
+ }
+}

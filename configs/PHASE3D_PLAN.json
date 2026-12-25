@@ -1,0 +1,61 @@
+{
+ "plan_id": "PHASE3D_HIERARCHICAL_NOVELTY_AND_REFORMULATION",
+ "status": "FROZEN before execution (sha256 in configs/PHASE3D_PLAN.sha256)",
+ "date": "2026-12-19",
+ "base_commit": "881650c (preserved; V1 tag v1.0-phase2, V2 and all earlier outputs unchanged)",
+ "evidence_label": "DEVELOPMENT ONLY. Grouped development cache and the 56 raw CSV files that back it. Reserved grouped-test captures, Web/Spoofing and CICIoMT2024 are not accessed. Not confirmatory.",
+ "objectives_separated": {
+  "O1_known_family_classification": "family label for traffic resembling seen training traffic",
+  "O2_traffic_novelty_detection": "flag traffic unlike seen training traffic (new subtype OR new family); no claim of identifying unknown families",
+  "O3_robust_federated_aggregation": "V2 aggregation, confirmed separately (see confirmation plan)"
+ },
+ "provenance_findings_pre_execution": {
+  "raw_data": "Only CICIoT2023 per-capture feature CSVs (*.pcap.csv, 39 columns of per-window statistics) exist; no PCAP files on the data drive; no timestamp, flow id, IP or port columns.",
+  "consequence": "Genuine flow-level or session-level features CANNOT be derived from the available data.",
+  "row_order": "Raw row order carries partial adjacency (lag-1 rank correlation: Recon-PortScan 0.53, BenignTraffic3 0.24, DDoS-ICMP_Flood11 0.03; about 0 after shuffling), so only a ROW-CONTEXT PROXY can be tested."
+ },
+ "context_proxy": {
+  "definition": "for each cached row with raw index i in its source file: mean and SD of the 37 model features over raw rows i-8..i-1 of the same file (fewer if i<8; SD 0 if one row); 74 extra features",
+  "provenance_checks": ["sha256 of each of the 56 development source files equals data_manifests/ciciot2023_source_sha256.json", "cached feature values equal raw row i exactly (NaN==NaN)", "only files listed in the development cache are opened"],
+  "label": "PROXY, not session or flow features; neighbouring rows may belong to different flows"
+ },
+ "part_A_LOFO_pipeline": {
+  "protocol": "Phase III-C leave-one-family-out folds (DDoS, DoS, Mirai, Recon), seeds 42-46, preprocessing as Phase III-C (median imputation, signed log1p, z-score on fit rows); train-capture rows of known families split per subtype 70% fit / 15% seen-cal / 15% seen-test (seeded)",
+  "representations": {"M0": "input space (no training); classifier = 10-NN majority vote", "B0": "family cross-entropy MLP 37-64-32 (Phase III-C B0)", "H1": "hierarchical family+subtype CE (Phase III-C H1)"},
+  "feature_sets": ["base (37)", "base+context (111)"],
+  "configs": "3 representations x 2 feature sets = 6; identical budgets (1500 Adam steps, as Phase III-C)",
+  "pipeline": {
+   "stage1_novelty": "s = 10th-NN distance to fit rows (embedding for B0/H1, input for M0); tau_nov = 95th percentile of s on SEEN-CAL rows; novel if s > tau_nov",
+   "stage2_familiar": "if not novel: output family = classifier prediction (B0/H1 family head argmax, M0 vote)",
+   "stage3_attribution": "if novel: confidence c = max family probability (B0/H1) or vote fraction (M0); tau_att = smallest threshold such that selective accuracy on cal-role rows (unseen known subtypes) that are flagged novel is >= 0.80 (softmax-response selective classification, Geifman & El-Yaniv 2017); c >= tau_att -> 'novel, likely family X', else 'novel, family uncertain'; tau_att = inf if 0.80 is unattainable",
+   "outputs": ["familiar: family X", "novel: likely family X", "novel: family uncertain"],
+   "never_output": "'unknown family'"
+  },
+  "endpoints": {
+   "E1_novelty": "AUROC(novel = unseen known subtypes (val) + held-out family, vs seen-test); FPR on seen-test at tau_nov; TPR on unseen known subtypes; TPR on held-out family",
+   "E2_familiar_classification": "family macro-F1 on seen-test rows output as familiar",
+   "E3_attribution": "on unseen-known-subtype rows flagged novel: coverage (fraction attributed) and selective accuracy",
+   "E4_unknown_family_misattribution": "fraction of held-out-family rows output with a known family (familiar or likely-X); descriptive",
+   "E5_benign": "Benign val rows flagged novel or classified non-Benign; descriptive",
+   "E6_unseen_subtype_family_f1": "family macro-F1 of the classifier on all unseen-known-subtype rows (used for the context criterion)"
+  },
+  "acceptance_pipeline": {
+   "P1": "E1 AUROC >= 0.85 (fold mean) and >= 0.75 in every fold, and seen FPR <= 0.10",
+   "P2": "E2 familiar macro-F1 >= 0.80",
+   "P3": "E3 selective accuracy >= 0.70 at coverage >= 0.25",
+   "reported_configuration": "first config in the order M0-base, B0-base, H1-base, M0-ctx, B0-ctx, H1-ctx that passes P1-P3 (simplicity and federated-feasibility order, fixed before execution); if none passes, report that no pipeline meets the criteria and which criterion fails"
+  },
+  "acceptance_context_proxy": {
+   "CX": "context improves E6 by >= +0.05 with seed-level 95% CI lower bound > 0 over the matching base config, for >= 2 of 3 representations, without lowering E1 AUROC by more than 0.02; else 'context proxy not useful'"
+  },
+  "statistics": "unit = seed (fold-averaged); paired differences, 95% t-CI, exact sign-flip p, Holm within each contrast family; folds reported separately and not treated as independent"
+ },
+ "part_B_federated_references": {
+  "checkpoints": "existing grouped-protocol runs at G clean K4 8x60, seeds 42-46: V2_primary, V1_full, SC_matched, FedAvg (runs/phase3b/verification/G_clean_K4_8x60) and REF_central_matched (runs/phase3/G_grouped); no new training",
+  "pipeline_on_engine_models": "embedding = hidden layer; stage1 = 10th-NN distance to the scoring client's OWN training-row embeddings (local bank); tau_nov = 95th percentile over a seeded 15% subset of each client's training rows scored leave-self-out (IN-SAMPLE seen proxy, identical across arms); stage2 = model argmax; stage3 = max softmax, tau_att from cal-role rows as in part A",
+  "novel_sets": "val-role rows (unseen known subtypes) and BruteForce (dev_unknown)",
+  "endpoints": "E1 AUROC (novel vs in-sample seen proxy), E2 familiar macro-F1 on the seen proxy, E3 coverage and selective accuracy on val novel rows, E4 BruteForce misattribution, known macro-F1 (closed set, val)",
+  "acceptance_F": "V2_primary not worse than FedAvg and SC_matched by more than 0.02 in E1 AUROC and E3 selective accuracy (paired means); differences to the central reference reported with CIs (descriptive)"
+ },
+ "deliverables": ["PHASE3D_REPORT.md", "HIERARCHICAL_NOVELTY_SPEC.md", "REVISED_RESEARCH_DIRECTION.md", "PHASE3D_CANDIDATE_RESULTS.csv", "PHASE3D_CONFIRMATION_PLAN.json (not executed)"]
+}

@@ -1,0 +1,20 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "rounds": 8,
+  "steps": 15,
+  "scoring": "prototype",
+  "variants": [
+    "full",
+    "no-consistency",
+    "no-quality",
+    "no-shift",
+    "fedavg"
+  ],
+  "file_split_fixed": true,
+  "script_sha256": "7f1971354812dc9ac9bf998a4690f3afa4091e8148d88a2fbe8678711904e9a2",
+  "limitations": "Development only; known validation used for quality; seeds vary simulation, not capture or source-file split. FedAvg changes weights, clipping and recency together."
+}

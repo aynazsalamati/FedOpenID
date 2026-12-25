@@ -1,0 +1,161 @@
+{
+ "protocol": "configs\\grouped_dev_protocol.json",
+ "protocol_sha256": "a34611af90725b759d65077aba59013900267a2a71f6117a67cd2ca644aa5140",
+ "manifest_sha256": "27f2c50867d71a2f83e5ff93184898ab6d9e77f6c2c0a04ce64f38da1d6d3d93",
+ "cache_sha256": "8f218def41693b3d0978dbba61ebd3f8104f1d76ef88fcad1d626df25af16031",
+ "features": [
+  "Header_Length",
+  "Protocol Type",
+  "Rate",
+  "fin_flag_number",
+  "syn_flag_number",
+  "rst_flag_number",
+  "psh_flag_number",
+  "ack_flag_number",
+  "ece_flag_number",
+  "cwr_flag_number",
+  "ack_count",
+  "syn_count",
+  "fin_count",
+  "rst_count",
+  "HTTP",
+  "HTTPS",
+  "DNS",
+  "Telnet",
+  "SMTP",
+  "SSH",
+  "IRC",
+  "TCP",
+  "UDP",
+  "DHCP",
+  "ARP",
+  "ICMP",
+  "IPv",
+  "LLC",
+  "Tot sum",
+  "Min",
+  "Max",
+  "AVG",
+  "Std",
+  "Tot size",
+  "IAT",
+  "Number",
+  "Variance"
+ ],
+ "rows": 18979,
+ "data_root": "<RAW_DATA_ROOT>cloud-iot-ids\\data\\CICIoT2023\\raw_csv",
+ "groups": {
+  "Benign|cal": [
+   "Benign_Final/BenignTraffic2.pcap.csv"
+  ],
+  "Benign|reserved_test": [
+   "Benign_Final/BenignTraffic.pcap.csv"
+  ],
+  "Benign|train": [
+   "Benign_Final/BenignTraffic3.pcap.csv"
+  ],
+  "Benign|val": [
+   "Benign_Final/BenignTraffic1.pcap.csv"
+  ],
+  "DDoS|cal": [
+   "DDoS-ACK_Fragmentation",
+   "DDoS-UDP_Flood"
+  ],
+  "DDoS|reserved_test": [
+   "DDoS-HTTP_Flood",
+   "DDoS-SynonymousIP_Flood"
+  ],
+  "DDoS|train": [
+   "DDoS-RSTFINFLOOD",
+   "DDoS-ICMP_Flood",
+   "DDoS-PSHACK_FLOOD",
+   "DDoS-UDP_Fragmentation",
+   "DDoS-TCP_Flood",
+   "DDoS-SYN_Flood"
+  ],
+  "DDoS|val": [
+   "DDoS-SlowLoris",
+   "DDoS-ICMP_Fragmentation"
+  ],
+  "DoS|cal": [
+   "DoS-SYN_Flood"
+  ],
+  "DoS|train": [
+   "DoS-UDP_Flood",
+   "DoS-TCP_Flood"
+  ],
+  "DoS|val": [
+   "DoS-HTTP_Flood"
+  ],
+  "Mirai|cal": [
+   "Mirai-greeth_flood"
+  ],
+  "Mirai|train": [
+   "Mirai-udpplain"
+  ],
+  "Mirai|val": [
+   "Mirai-greip_flood"
+  ],
+  "Recon|cal": [
+   "Recon-OSScan"
+  ],
+  "Recon|reserved_test": [
+   "Recon-HostDiscovery"
+  ],
+  "Recon|train": [
+   "Recon-PingSweep",
+   "Recon-PortScan"
+  ],
+  "Recon|val": [
+   "VulnerabilityScan"
+  ]
+ },
+ "leakage_checks": {
+  "grouped_val_rows_with_vector_in_train_role_files": 0.000593941793704217,
+  "grouped_val_by_family": {
+   "Benign": 0.006,
+   "DDoS": 0.0,
+   "DoS": 0.0,
+   "Mirai": 0.0,
+   "Recon": 0.001
+  },
+  "grouped_val_rows_duplicating_a_sampled_train_row": 0.0,
+  "grouped_cal_rows_with_vector_in_train_role_files": 0.20260782347041123,
+  "grouped_cal_by_family": {
+   "Benign": 0.0034,
+   "DDoS": 0.2799,
+   "DoS": 0.4636,
+   "Mirai": 0.0,
+   "Recon": 0.057
+  },
+  "grouped_cal_rows_duplicating_a_sampled_train_row": 0.0062688064192577735,
+  "historical_val_rows_with_vector_in_train_role_files": 0.04019006137398535,
+  "historical_val_by_family": {
+   "Benign": 0.003,
+   "DDoS": 0.054,
+   "DoS": 0.0599,
+   "Mirai": 0.0408,
+   "Recon": 0.002
+  },
+  "historical_val_rows_duplicating_a_sampled_train_row": 0.0,
+  "historical_cal_rows_with_vector_in_train_role_files": 0.0320962888665998,
+  "historical_cal_by_family": {
+   "Benign": 0.0,
+   "DDoS": 0.0361,
+   "DoS": 0.1238,
+   "Mirai": 0.007,
+   "Recon": 0.003
+  },
+  "historical_cal_rows_duplicating_a_sampled_train_row": 0.0,
+  "fine_label_groups_in_more_than_one_role": 0,
+  "max_roles_per_fine_label_group": 1,
+  "benign_segments_split_across_roles": true,
+  "rows": 22811,
+  "all_row_hashes_verified": true
+ },
+ "warning": "Development roles only; reserved-test groups were not sampled or read.",
+ "derived_from": {
+  "manifest_sha256": "98a7fe49b400a49c06d8dd7aee644d93dffacdf23e018d3af01d4dfc8a415e85",
+  "cache_sha256": "001db468ff2aff97ca6d681f3c015246d7022f3aa7f4b4824c66bd29167bd712"
+ }
+}

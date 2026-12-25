@@ -1,0 +1,20 @@
+{
+  "data": "fedopenid/fedopenid_baseline_code/data/ciciot2023",
+  "manifest": "fedopenid/fedopenid_framework/splits/file_pilot/manifest.csv",
+  "out": "FedOpenID_complete\\development_results_v3\\weighting_balanced_sampling\\seed_50_sample-count",
+  "clients": 4,
+  "rounds": 8,
+  "steps": 15,
+  "seed": 50,
+  "rho": 0.05,
+  "delay_rounds": 0,
+  "buffer_size": 5000,
+  "queue_size": 200,
+  "omega": 0.2,
+  "scenario": "noniid_drift",
+  "prepared_dev": "fedopenid/fedopenid_framework/cache/file_development",
+  "class_balance": true,
+  "score_mode": "prototype",
+  "development": true,
+  "ablation": "sample-count"
+}

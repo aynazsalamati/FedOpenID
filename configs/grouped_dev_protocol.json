@@ -1,0 +1,22 @@
+{
+ "protocol_id": "CICIoT2023-grouped-dev-v1",
+ "status": "FROZEN before the grouped manifest was generated (2026-12-19)",
+ "purpose": "Development-only capture-grouped split for Phase III candidate selection. Implements PROPOSED_GROUPED_SPLIT_PROTOCOL.md. The historical manifest is unchanged and remains the regression reference.",
+ "group_definition": "One group = all numbered pcap segments of one fine label (tiers T1/T2) or one single-file capture (T0). Exception: Benign has one fine label only; its 4 segments are assigned individually and flagged NON-INDEPENDENT (verified shared session).",
+ "assignment_seed": 2027,
+ "groups_per_role": {
+  "Benign": {"unit": "segment", "train": 1, "val": 1, "cal": 1, "reserved_test": 1},
+  "DDoS": {"unit": "fine_label", "train": 6, "val": 2, "cal": 2, "reserved_test": 2},
+  "DoS": {"unit": "fine_label", "train": 2, "val": 1, "cal": 1, "reserved_test": 0},
+  "Mirai": {"unit": "fine_label", "train": 1, "val": 1, "cal": 1, "reserved_test": 0},
+  "Recon": {"unit": "fine_label", "train": 2, "val": 1, "cal": 1, "reserved_test": 1}
+ },
+ "row_caps_per_role_family": "identical to the historical manifest counts (data_manifests/ciciot2023_file_pilot/counts.csv) for train/val/cal",
+ "row_sampling": "cap split equally over the role's groups; within a group at most 3 segment files (seeded choice), cap split equally; rows uniform without replacement (numpy default_rng([seed, file index]))",
+ "dev_unknown": "BruteForce rows identical to the historical manifest (same single capture file)",
+ "reserved_test": "Group names recorded only; NO rows sampled, read or evaluated. Web/Spoofing and all test-role data are never touched.",
+ "limitations": ["Benign segments come from one capture session: Benign known-class metrics are NOT session-independent; report known macro-F1 also without Benign.",
+                  "Validation and calibration classes are different attack subtypes than training: the grouped protocol measures cross-subtype generalisation, which is harder than the historical same-capture setting.",
+                  "DoS and Mirai have no reserved test group (too few fine labels)."],
+ "data_root_used": "<RAW_DATA_ROOT>cloud-iot-ids/data/CICIoT2023/raw_csv (every source file verified against data_manifests/ciciot2023_source_sha256.json)"
+}

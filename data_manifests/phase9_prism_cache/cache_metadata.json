@@ -1,0 +1,99 @@
+{
+ "manifest": "data_manifests/phase9_prism_cache/manifest.csv",
+ "manifest_sha256": "0b4e63c135f43fda13aa9d00bbd539060fd94a7eda1fd7239a9b00b90e95b26c",
+ "rows": 22811,
+ "rows_by_role": {
+  "train": 12772,
+  "val": 5051,
+  "cal": 3988,
+  "dev_unknown": 1000
+ },
+ "rows_by_role_family": [
+  {
+   "_split": "cal",
+   "_family": "Benign",
+   "n": 292
+  },
+  {
+   "_split": "cal",
+   "_family": "DDoS",
+   "n": 1997
+  },
+  {
+   "_split": "cal",
+   "_family": "DoS",
+   "n": 412
+  },
+  {
+   "_split": "cal",
+   "_family": "Mirai",
+   "n": 287
+  },
+  {
+   "_split": "cal",
+   "_family": "Recon",
+   "n": 1000
+  },
+  {
+   "_split": "dev_unknown",
+   "_family": "BruteForce",
+   "n": 1000
+  },
+  {
+   "_split": "train",
+   "_family": "Benign",
+   "n": 258
+  },
+  {
+   "_split": "train",
+   "_family": "DDoS",
+   "n": 6327
+  },
+  {
+   "_split": "train",
+   "_family": "DoS",
+   "n": 2348
+  },
+  {
+   "_split": "train",
+   "_family": "Mirai",
+   "n": 1839
+  },
+  {
+   "_split": "train",
+   "_family": "Recon",
+   "n": 2000
+  },
+  {
+   "_split": "val",
+   "_family": "Benign",
+   "n": 332
+  },
+  {
+   "_split": "val",
+   "_family": "DDoS",
+   "n": 2426
+  },
+  {
+   "_split": "val",
+   "_family": "DoS",
+   "n": 852
+  },
+  {
+   "_split": "val",
+   "_family": "Mirai",
+   "n": 441
+  },
+  {
+   "_split": "val",
+   "_family": "Recon",
+   "n": 1000
+  }
+ ],
+ "files": {
+  "known_roles.pkl": "6ddf06489ed356e3c944ea4e7268c9cf6e81fd1c0cfd840256c3a3666a39bec2"
+ },
+ "buffer_s": 11.0,
+ "builder": "scripts/phase9_prepare.py",
+ "source": "IoT-PRISM v1.3 ciciot2023 flow records"
+}

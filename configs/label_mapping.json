@@ -1,0 +1,127 @@
+{
+  "mapping_version": "1.0",
+  "families": [
+    "Benign",
+    "DDoS",
+    "DoS",
+    "Mirai",
+    "Recon",
+    "BruteForce",
+    "Spoofing",
+    "Web",
+    "MQTT"
+  ],
+  "unknown_label_policy": "error - any label not listed raises LabelMappingError; nothing is silently mapped",
+  "ciciot2023": {
+    "label_source": "parent folder name (per-pcap CSVs have no label column)",
+    "fine_to_family": {
+      "Benign_Final": "Benign",
+      "BenignTraffic": "Benign",
+      "DDoS-ACK_Fragmentation": "DDoS",
+      "DDoS-HTTP_Flood": "DDoS",
+      "DDoS-ICMP_Flood": "DDoS",
+      "DDoS-ICMP_Fragmentation": "DDoS",
+      "DDoS-PSHACK_FLOOD": "DDoS",
+      "DDoS-RSTFINFLOOD": "DDoS",
+      "DDoS-SYN_Flood": "DDoS",
+      "DDoS-SlowLoris": "DDoS",
+      "DDoS-SynonymousIP_Flood": "DDoS",
+      "DDoS-TCP_Flood": "DDoS",
+      "DDoS-UDP_Flood": "DDoS",
+      "DDoS-UDP_Fragmentation": "DDoS",
+      "DoS-HTTP_Flood": "DoS",
+      "DoS-SYN_Flood": "DoS",
+      "DoS-TCP_Flood": "DoS",
+      "DoS-UDP_Flood": "DoS",
+      "Mirai-greeth_flood": "Mirai",
+      "Mirai-greip_flood": "Mirai",
+      "Mirai-udpplain": "Mirai",
+      "Recon-HostDiscovery": "Recon",
+      "Recon-OSScan": "Recon",
+      "Recon-PingSweep": "Recon",
+      "Recon-PortScan": "Recon",
+      "VulnerabilityScan": "Recon",
+      "DictionaryBruteForce": "BruteForce",
+      "DNS_Spoofing": "Spoofing",
+      "MITM-ArpSpoofing": "Spoofing",
+      "Backdoor_Malware": "Web",
+      "BrowserHijacking": "Web",
+      "CommandInjection": "Web",
+      "SqlInjection": "Web",
+      "Uploading_Attack": "Web",
+      "XSS": "Web"
+    },
+    "provenance": "Reproduces train_baseline.family() exactly for the 34 folder labels present in the local release; verified by tests/test_schema.py"
+  },
+  "internal_protocol_historical": {
+    "known": [
+      "Benign",
+      "DDoS",
+      "DoS",
+      "Mirai",
+      "Recon"
+    ],
+    "development_unknown": [
+      "BruteForce"
+    ],
+    "internal_exploratory_unknown": [
+      "Web",
+      "Spoofing"
+    ],
+    "note": "Web and Spoofing test rows were inspected in earlier development; not a pristine test."
+  },
+  "ciciomt2024": {
+    "collection": "WiFi_and_MQTT/attacks/csv/{train,test}",
+    "label_source": "file name",
+    "rules": [
+      {
+        "pattern": "^Benign$",
+        "fine": "Benign",
+        "family": "Benign"
+      },
+      {
+        "pattern": "^TCP_IP-DDoS-(ICMP|SYN|TCP|UDP)$",
+        "fine": "DDoS-\\1",
+        "family": "DDoS"
+      },
+      {
+        "pattern": "^TCP_IP-DoS-(ICMP|SYN|TCP|UDP)$",
+        "fine": "DoS-\\1",
+        "family": "DoS"
+      },
+      {
+        "pattern": "^Recon-(OS_Scan|Ping_Sweep|Port_Scan|VulScan)$",
+        "fine": "Recon-\\1",
+        "family": "Recon"
+      },
+      {
+        "pattern": "^ARP_Spoofing$",
+        "fine": "ARP_Spoofing",
+        "family": "Spoofing"
+      },
+      {
+        "pattern": "^MQTT-(DDoS-Connect_Flood|DDoS-Publish_Flood|DoS-Connect_Flood|DoS-Publish_Flood|Malformed_Data)$",
+        "fine": "MQTT-\\1",
+        "family": "MQTT"
+      }
+    ],
+    "status": "PROVISIONAL: rules written from the official attack list (18 attacks, 5 classes + benign); must match every downloaded file exactly or loading fails",
+    "external_protocol": {
+      "known_trained": [
+        "Benign",
+        "DDoS",
+        "DoS",
+        "Recon"
+      ],
+      "known_trained_without_external_support": [
+        "Mirai"
+      ],
+      "external_unknown_candidates": [
+        "Spoofing",
+        "MQTT"
+      ],
+      "justification": "Benign/DDoS/DoS/Recon are trained CICIoT2023 families with external counterparts; Mirai is trained but absent from CICIoMT2024; ARP spoofing (Spoofing) was never a trained family under the historical protocol and MQTT attacks are absent from CICIoT2023, so both are novel-family candidates. Spoofing was inspected internally (Web/Spoofing exploratory test), so it is novel to the model but not to the authors.",
+      "status": "RECORDED BEFORE ANY EXTERNAL SCORING; requires author approval"
+    }
+  }
+}

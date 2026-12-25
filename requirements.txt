@@ -1,0 +1,10 @@
+# Direct dependencies of FedOpenID (CPU only; PyTorch is NOT required: all models are NumPy/scikit-learn).
+# pandas is held below 3.0: pandas 3 parses ~3% of CICIoT2023 computed columns 1 ULP differently,
+# which breaks verification of the historical manifest row hashes (see AUDIT_REPORT.md, finding D-2).
+numpy==2.3.5
+pandas==2.3.3
+scikit-learn==1.9.1
+scipy==1.17.1
+joblib==1.6.0
+matplotlib==3.11.2
+pytest==9.2.0

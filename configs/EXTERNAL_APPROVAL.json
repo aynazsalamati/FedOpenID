@@ -1,0 +1,16 @@
+{
+ "plan": "EXTERNAL_EVALUATION_PLAN.json",
+ "plan_version": "2.1",
+ "plan_sha256": "165243ac73ad4c9adba49f2e50315a0f96700ce747571f38005ca698b6320521",
+ "commit": "20564a8",
+ "approved_by": "user (Phase VI execution instruction)",
+ "date": "2026-12-19",
+ "scope": "external (26-feature primary) and external_sens (34-feature sensitivity): train on CICIoT2023 only, score CICIoMT2024 official test split once",
+ "history": [
+  {
+   "plan_version": "2.0",
+   "plan_sha256": "f46d54d9ab5e45b8d579ef4e088ecbe8391607698a8d368c99bf6b8a9f0ce009"
+  }
+ ],
+ "amendment": "execution-only concurrent scheduling (v2.1), approved by user"
+}

@@ -1,0 +1,20 @@
+{
+  "data": "fedopenid/fedopenid_baseline_code/data/ciciot2023",
+  "manifest": "fedopenid/fedopenid_framework/splits/file_pilot/manifest.csv",
+  "out": "fedopenid\\fedopenid_framework\\runs\\current_noniid_ablations\\seed_43_fedavg",
+  "clients": 4,
+  "rounds": 8,
+  "steps": 15,
+  "seed": 43,
+  "rho": 0.05,
+  "delay_rounds": 0,
+  "buffer_size": 5000,
+  "queue_size": 200,
+  "omega": 0.2,
+  "scenario": "noniid_drift",
+  "prepared_dev": "fedopenid/fedopenid_framework/cache/file_development",
+  "class_balance": false,
+  "score_mode": "prototype",
+  "development": true,
+  "ablation": "fedavg"
+}

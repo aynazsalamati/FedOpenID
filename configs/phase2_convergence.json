@@ -1,0 +1,20 @@
+{
+ "purpose": "Phase II section 3: limited convergence diagnostic on DEVELOPMENT data only (known validation + BruteForce development unknown). Not a hyperparameter search; nothing here is selected using internal-test or external-test data. The historical configuration (B1) is not changed; B2-B4 are EXPLORATORY alternatives and will be labelled as such.",
+ "frozen_before_running": "2026-12-12",
+ "fixed": {"clients": 4, "rho": 0.05, "scenario": "noniid_drift", "class_balance": true, "lr": 0.03, "batch": 128, "hidden": [32], "evaluation": "development", "participation": 1.0},
+ "budgets": {
+   "B0_smoke": {"rounds": 2, "steps": 5},
+   "B1_historical": {"rounds": 8, "steps": 15},
+   "B2_4x_local_steps": {"rounds": 8, "steps": 60},
+   "B3_4x_rounds": {"rounds": 32, "steps": 15},
+   "B4_16x": {"rounds": 32, "steps": 60}
+ },
+ "methods": {
+   "fedopenid_full": ["--ablation", "full", "--score-mode", "prototype"],
+   "sample_count": ["--ablation", "sample-count", "--score-mode", "prototype"],
+   "central": ["--reference", "central", "--score-mode", "softmax"],
+   "local": ["--reference", "local", "--score-mode", "softmax"]
+ },
+ "seeds": [42, 43, 44],
+ "note_on_rounds": "In the noniid_drift scenario the number of rounds also sets the data-arrival schedule (each round reveals 1/rounds of the later stream), so B3/B4 change exposure timing as well as optimisation budget."
+}

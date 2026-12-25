@@ -1,0 +1,1530 @@
+{
+ "phase": "IX",
+ "status": "AMENDED_A1_FROZEN_BEFORE_REHEARSAL",
+ "frozen_on": "2026-12-20",
+ "base_protocol": {
+  "file": "PHASE9_PROTOCOL_v2.md",
+  "sha256": "de0f6eeae1a5ac87927176fe76f29c3087b4d82d8688ba83b9b17d445cdeeefb"
+ },
+ "engine": {
+  "commit": "123bb36",
+  "hyperparameters": "frozen Phase V/VI values; nothing retuned"
+ },
+ "dataset": {
+  "source": "IoT-PRISM release 1.3, Zenodo 10.5281/zenodo.24382005 (Noura & Salman, arXiv:2612.10484), CC BY 4.0",
+  "files": {
+   "features_v13.json": {
+    "sha256": "7b24b7077d32cab84d39f1d6bcae0a6120eda3c10ba5efb9c05588273d7e225c",
+    "bytes": 29851,
+    "matches_SHA256SUMS": true
+   },
+   "README.md": {
+    "sha256": "38d860cc07c062bdf0cbcd161bfc188bb0d7c7fe444e1c622f6b6883ac07785c",
+    "bytes": 3534,
+    "matches_SHA256SUMS": true
+   },
+   "ciciot2023_v13.zip": {
+    "sha256": "e31f7988a2647c019c9f3fa9597070c743e8c53a2494c22498a21de9bc486deb",
+    "bytes": 5405243958,
+    "matches_SHA256SUMS": true
+   },
+   "iiot2025_v13.zip": {
+    "sha256": "d22bcc74a0df128dc311acb0e38fb78c0906e79645c0588d52a0ea991d823484",
+    "bytes": 596269533,
+    "matches_SHA256SUMS": true
+   },
+   "iiot2025_v13_sampling_frame.zip": {
+    "sha256": "0f74c1a507c4b993a682298855405efa177bdeb6005c36e35beb479b07eec9bf",
+    "bytes": 105218,
+    "matches_SHA256SUMS": true
+   },
+   "iiot2025_v13_dropped.zip": {
+    "sha256": "a2894703c7f55644fbd111f955988ff08344fbceee646ddcebf4565dd0103295",
+    "bytes": 8847,
+    "matches_SHA256SUMS": true
+   }
+  },
+  "inner_checksums": {
+   "x_ciciot2023/ciciot2023": {
+    "ok": 636,
+    "failed": 0,
+    "not_extracted": 51
+   },
+   "x_iiot2025/iiot2025": {
+    "ok": 17,
+    "failed": 0,
+    "not_extracted": 0
+   }
+  },
+  "train_dev": "IoT-PRISM CICIoT2023 flow records (grouped train/val/cal roles only)",
+  "external_test": "IoT-PRISM CIC IIoT 2025 flow records; never examined by any earlier phase",
+  "not_used": [
+   "ciciomt2024_v13.zip (not downloaded)",
+   "CICIoT2023 reserved_test groups (not read)",
+   "window records",
+   "dropped/* records",
+   "sample_weight"
+  ],
+  "capture_independence": {
+   "train_vs_test": "different testbeds and years (CIC IoT lab 2023 vs CIC IIoT 2025 DataSense); 0 shared recording names",
+   "within_test": "each recording belongs to exactly one capture (0 shared); captures share one testbed and its background network",
+   "correlated_captures": "port variants of one attack (e.g. DOS-SYN-FLOOD-PORT-*) and the five RECON-HOST-DISC-* captures come from the same tool on the same testbed; they are distinct recordings, not overlapping partitions, but are not fully independent (see capture_level.sensitivity)",
+   "benign": "one benign capture in each dataset: Benign has no capture-level replication"
+  }
+ },
+ "features": {
+  "rule": "role == feature; exclude tags chain_drift, tool_constant, history_dependent, snaplen_sensitive, superframe_sensitive, offset_sensitive, l2_sensor; exclude group sender_fingerprint. Identifiers (record_id, capture, piece), ground_truth, eval_key, sampling and analysis (capture-wide ctx_all_*, st_*) columns are never inputs.",
+  "deviation_from_v2": "tool_constant (identifies the tool, not the attack) and history_dependent (needs up to 60 s; truncated in short recordings) are also excluded; both removals reduce leakage and were decided from the documentation only",
+  "count": 80,
+  "list_file": "configs/feature_schema_phase9_prism.json",
+  "list_sha256_newline_joined": "ce61b6ba41593d32c73931d722182305b518f26aa844442d466f850dee4e4362",
+  "lookahead_1s_kept": [],
+  "lookahead_note": "removed by amendment A1.3",
+  "constant_feature_rule": "drop any of the 107 that is constant on the frozen training cache; decided once on training rows only, before any test row is read; the dropped list is recorded as an execution note",
+  "history_incomplete_filter": "not applied (no history_dependent feature is used)",
+  "dropped_constant_on_train": [
+   "urg_cnt",
+   "ece_cnt",
+   "cwr_cnt",
+   "xmas_cnt",
+   "synfin_cnt",
+   "finonly_cnt",
+   "http_post",
+   "http_4xx",
+   "http_5xx",
+   "dns_nxdomain",
+   "app_mqtt_connack",
+   "app_mqtt_publish",
+   "app_mqtt_subscribe",
+   "app_mqtt_disconnect",
+   "app_mqtt_refused",
+   "app_gre_type",
+   "app_gre_inner_proto",
+   "ctx_dst_mqtt_refused_10s",
+   "tcp_zero_win_fwd",
+   "tcp_zero_win_bwd",
+   "frag_small_cnt",
+   "icmp_ts_mask_req",
+   "icmp_redirect",
+   "app_ssh_banner",
+   "tcp_dup_ack_bwd"
+  ]
+ },
+ "labels": {
+  "field": "label_behaviour (sender-based, rule-derived; not independently verified)",
+  "ciciot2023": {
+   "BENIGN": "Benign",
+   "DDOS-*": "DDoS",
+   "DOS-*": "DoS",
+   "MIRAI-*": "Mirai",
+   "RECON-*, VULNERABILITYSCAN": "Recon",
+   "DICTIONARYBRUTEFORCE": "BruteForce (dev_unknown only)"
+  },
+  "iiot2025": {
+   "BENIGN": "Benign",
+   "DDOS-*": "DDoS",
+   "DOS-*": "DoS",
+   "MALWARE-MIRAI-SYN-FLOOD, MALWARE-MIRAI-UDP-FLOOD": "Mirai",
+   "RECON-*": "Recon",
+   "excluded": "MALWARE-MIRAI-PROPAGATION (no CICIoT2023 counterpart: its Mirai labels are floods only), brute force, web, MITM"
+  },
+  "excluded_counts_iiot2025": {
+   "MALWARE-MIRAI-PROPAGATION": 26842,
+   "WEB-SQL-INJECTION-BLIND": 26556,
+   "MITM-IMPERSONATION": 6900,
+   "WEB-XSS": 6135,
+   "BRUTEFORCE-DICTIONARY-TELNET": 4284,
+   "BRUTEFORCE-DICTIONARY-SSH": 2407,
+   "MITM-ARP-SPOOFING": 2283,
+   "MITM-IP-SPOOFING": 1576,
+   "WEB-SQL-INJECTION": 743,
+   "WEB-COMMAND-INJECTION": 646,
+   "WEB-BACKDOOR-UPLOAD": 460
+  },
+  "dos_ddos_semantics": "IIoT 2025: DoS/DDoS named by the measured number of attacking machines; CICIoT2023: capture names. Disclosed as a label-definition difference."
+ },
+ "record_eligibility": {
+  "split": "split != gap (gap records left out, as the release instructs); the release's train/test split is otherwise unused: roles come from captures",
+  "family_match": "training roles: a record is used only if its label family equals its group's family (unchanged); primary test sample: behaviour labels, all captures (A1.1); sensitivity test sample: family match (F1 rule)",
+  "cross_family_records_dropped_iiot2025": 931841,
+  "weights": "unweighted; sample_weight is not used",
+  "role_boundary_buffer_s": 11.0
+ },
+ "training": {
+  "role_mapping_file": "runs/phase9_f1/ciciot2023_role_mapping.csv",
+  "role_mapping_sha256": "e19e463689790ddf548c22372235cb6ebfa55b3b6893112c5791e621a9e9923f",
+  "source_assignment": {
+   "file": "data_manifests/ciciot2023_grouped_dev/group_assignment.csv",
+   "sha256": "406b17179057c6eb1f96df90f7e3f13600fda5e5dc32ff4f3529d4815fdbd79b"
+  },
+  "mapping_result": "all 28 frozen groups map 1:1 to IoT-PRISM captures (Benign: 4 Benign_Final pieces); dev_unknown = DictionaryBruteForce",
+  "row_caps": {
+   "file": "data_manifests/ciciot2023_grouped_dev/counts.csv",
+   "sha256": "1f3f1f2cd0bbda30416de2a6791e58aa7e52d431ba6b51404dfe34314259c505"
+  },
+  "row_sampling": "unchanged from configs/grouped_dev_protocol.json (sha256 a34611af90725b759d65077aba59013900267a2a71f6117a67cd2ca644aa5140): cap split equally over the role's groups; within a group at most 3 recordings (seeded choice), cap split equally; rows uniform without replacement",
+  "feasibility": "every role x family has more eligible records than its cap (runs/phase9_f1/ciciot2023_role_feasibility.csv)",
+  "reserved_groups_read": false,
+  "cache_dir": "data_manifests/phase9_prism_cache",
+  "cache_rows": {
+   "train": 12772,
+   "val": 5051,
+   "cal": 3988,
+   "dev_unknown": 1000
+  },
+  "adaptation": "within a group: the frozen choice of at most 3 recordings, rows water-filled over them (over all recordings of the group if still short)"
+ },
+ "test_sample": {
+  "seed": 9000,
+  "per_class_target": 20000,
+  "primary_behaviour": {
+   "records": 96334,
+   "content_sha256": "c74f96d2277d6be24eed92a589ffbd3c9881f1d87c743655dcb1deb729eaf82d",
+   "per_class": {
+    "Benign": 20000,
+    "DDoS": 20000,
+    "DoS": 20000,
+    "Recon": 20000,
+    "Mirai": 16334
+   },
+   "captures_per_class": {
+    "Benign": 84,
+    "DDoS": 25,
+    "DoS": 58,
+    "Mirai": 2,
+    "Recon": 9
+   },
+   "file_sha256": "192d68bf17efdfbc8eea6cdee9f5be1e0cb5a17e853a7732095fcb0983edf95a",
+   "file": "data_manifests/phase9/iiot2025_test_sample_primary_behaviour.csv.gz"
+  },
+  "sensitivity_concordant": {
+   "records": 96334,
+   "content_sha256": "50b062b880838b4c977d6775b669523847ad6dee2695c18e9ef2c335ba3816f4",
+   "per_class": {
+    "Benign": 20000,
+    "DDoS": 20000,
+    "DoS": 20000,
+    "Recon": 20000,
+    "Mirai": 16334
+   },
+   "captures_per_class": {
+    "Benign": 1,
+    "DDoS": 25,
+    "DoS": 37,
+    "Mirai": 2,
+    "Recon": 9
+   },
+   "file_sha256": "e5fadff83457cce5babcaad071cd4147d8b8bdaefe3fd6993ebabfae3df5ca50",
+   "file": "data_manifests/phase9/iiot2025_test_sample_sens_concordant.csv.gz"
+  },
+  "rule": "per known class, captures sorted by name; equal integer quota (remainder +1 to the first captures in name order); a capture with fewer eligible records than its quota gives all of them and the shortfall is re-split equally over the class's other captures, repeated until no capture is short; if the class has fewer than 20,000 eligible records in total, all are taken. Within a capture: record_ids sorted, numpy default_rng([9000, capture index]) chooses without replacement.",
+  "prevalence_note": "The test sample is balanced by design (about 20,000 per class, Mirai 16,334). It does not represent natural deployment prevalence, where benign traffic dominates and class shares vary by network. F1_all therefore weights classes equally; precision under realistic prevalence would be lower for rare-attack settings. No prevalence-adjusted metric is part of the confirmatory analysis.",
+  "same_sample_for_every_arm_and_seed": true
+ },
+ "arms": {
+  "A0_SC": "--ablation sample-count --clip-mode median --shift-mode off",
+  "A1_Q": "--ablation no-consistency --clip-mode median --shift-mode off",
+  "A2_C_avg": "--ablation no-quality --clip-mode median --shift-mode off",
+  "A3_C_GM": "--ablation no-quality --clip-mode median --reference-mode geomedian_ema --shift-mode off",
+  "A4_QC_avg": "--ablation full --clip-mode median --shift-mode off",
+  "A5_V2": "--ablation full --clip-mode median --reference-mode geomedian_ema --shift-mode off",
+  "B1_GM_orig": "--ablation sample-count --shift-mode off --aggregator geomedian"
+ },
+ "seeds": {
+  "first": 3000,
+  "last": 3079,
+  "n": 80,
+  "unit": "training seed; the test sample is fixed"
+ },
+ "scenarios": {
+  "attack_grid": [
+   "rev_x1_K4",
+   "rev_x3_K4",
+   "rev_x5_K4",
+   "att1of8_x3",
+   "att2of8_x3",
+   "att3of8_x3",
+   "att4of8_x3"
+  ],
+  "safety": "clean_K4_8x60"
+ },
+ "runs": 4480,
+ "endpoints": {
+  "F1_all": "(1/5) sum_{c in K} 2TP_c/(2TP_c+FP_c+FN_c) over all sampled records with true label in K = {Benign, DDoS, DoS, Mirai, Recon}; closed-set argmax over K, no rejection; F1_c = 0 if TP_c = 0; per seed = mean over the 7 grid scenarios",
+  "F1_attack": "macro-F1 over {DDoS, DoS, Recon} on records of those classes only; grid mean",
+  "safety": "F1_all on clean_K4_8x60",
+  "capture_level": "acc_j = share of attack capture j's sampled records of j's own family predicted as that family, averaged over seeds and grid scenarios within an arm; d_j = acc_j(A) - acc_j(B); 73 attack captures"
+ },
+ "seed_level_inference": {
+  "F1_primary": {
+   "P1": "V2 - SC, F1_all grid mean, H1: delta > +0.01"
+  },
+  "F2_secondary_holm_8": {
+   "S1": "Q - SC > +0.01",
+   "S2": "C_GM - SC > +0.01",
+   "S3": "V2 - C_GM > 0",
+   "S4": "C_GM - C_avg > 0",
+   "S5": "V2 - QC_avg > 0",
+   "S6": "V2 - GM_orig > -0.01",
+   "S7": "V2 - SC on clean_K4_8x60 > -0.01",
+   "S8": "V2 - SC on F1_attack > +0.01"
+  },
+  "test": "one-sided paired t and sign-flip (200,000 draws), alpha 0.05; both must reject",
+  "power": "n = 80 gives 0.80 at +2.5 pp with SD 5.5 pp (planning proxy +3.6 pp, SD 4.6 pp, Phase VI post-hoc); 0.49 at +2.0 pp",
+  "scope": "reproducibility over training randomness for this one training split and this one test sample"
+ },
+ "capture_level_inference": {
+  "F3_holm_3": {
+   "C1": "V2 - SC > 0",
+   "C2": "V2 - C_GM > 0",
+   "C3": "V2 - GM_orig > -0.01"
+  },
+  "test": "one-sided Wilcoxon signed-rank over the 73 attack captures (t on d_j as a check)",
+  "power": "0.54-0.72 at +2.5 pp (per-capture SD about 9.6 pp)",
+  "scope": "generalisation over test captures, conditional on the trained models; never pooled with seed-level results",
+  "attack_captures": {
+   "DDoS": 25,
+   "DoS": 37,
+   "Recon": 9,
+   "Mirai": 2
+  },
+  "sensitivity": {
+   "description": "pre-specified, descriptive only: Wilcoxon on cluster means, where port variants of one attack and the RECON-HOST-DISC-* captures form one cluster",
+   "clusters_per_family": {
+    "DDoS": 14,
+    "DoS": 14,
+    "Mirai": 2,
+    "Recon": 5
+   },
+   "cluster_file": "runs/phase9_f1/iiot2025_capture_clusters.csv"
+  }
+ },
+ "descriptive": [
+  "per-scenario and per-class F1",
+  "per-capture d_j",
+  "two-way bootstrap seeds x captures (not inferential)"
+ ],
+ "missing_runs": "imputed with the worst case for the arm favoured by H1",
+ "freeze_sequence": [
+  "F1 audit (this file)",
+  "F2 approval of this plan",
+  "F3 rehearsal on CICIoT2023 development validation only; execution-only fixes recorded as amendments",
+  "F4 main run, scoring, independent verification, analysis as frozen"
+ ],
+ "analysis_scripts": "not yet written; they will be written and hashed into an amendment before F4 and must implement exactly the endpoints and tests above",
+ "stop_rules": [
+  "any hash mismatch with this plan stops the run",
+  "no CIC IIoT 2025 feature value is read before F4",
+  "no exploratory fallback, re-sampling, re-seeding or endpoint change after any test score is seen",
+  "if the rehearsal shows the pipeline cannot run unchanged, stop and report"
+ ],
+ "audit_script_sha256": "128d10c6500eb44e32c549f6b1d9d81b4493ffe8d30689e3285af0f5dc08735f",
+ "builder_script_sha256": "c9ddfbbe6e1c1c414efce5bd52875a8ee72de31db072288a9898426c0fa8d871",
+ "amended_on": "2026-12-20",
+ "supersedes": {
+  "file": "PHASE9_PLAN_F1.json",
+  "sha256": "58de95264082ca70c2ac3444a5aaad7e10c5905b24ca5cf48a06acaa2df9b373"
+ },
+ "amendment_A1": {
+  "A1.1_primary_sample": "behaviour-label sampling: class = label_behaviour family over all captures in which it occurs, gap excluded; background BENIGN records inside every capture (attack captures included) and DOS-* edge records inside DDoS captures are eligible. Per class 20,000 water-filled equally over the captures holding that class; rng([9000, capture index, class index]).",
+  "A1.2_sensitivity_sample": "the F1 capture-label-concordant sample, unchanged (content SHA-256 reproduced exactly), analysed with the same endpoints and tests as a sensitivity analysis",
+  "A1.3_features": "the two lookahead_1s features are removed from the primary schema",
+  "A1.4_dos_ddos": "semantics audit: runs/phase9/audit/dos_ddos_semantics.csv (ground-truth n_attackers_10s; not a model input)",
+  "A1.5_leakage": "role-boundary audit: runs/phase9/audit/role_boundary_leakage.json; the first 11 s of every CICIoT2023 recording are excluded from all roles and from the rehearsal sets",
+  "A1.6_freeze": "plan, sample manifests, cache, schema, runner and analysis scripts are hashed below and committed before the rehearsal"
+ },
+ "dos_ddos_semantics": [
+  {
+   "level_0": "ciciot2023",
+   "label_family": "DDoS",
+   "capture_family": "DDoS",
+   "0/NA": 2167,
+   "1": 24719,
+   "2+": 2360052
+  },
+  {
+   "level_0": "ciciot2023",
+   "label_family": "DDoS",
+   "capture_family": "DoS",
+   "0/NA": 0,
+   "1": 0,
+   "2+": 195
+  },
+  {
+   "level_0": "ciciot2023",
+   "label_family": "DoS",
+   "capture_family": "DDoS",
+   "0/NA": 0,
+   "1": 58692,
+   "2+": 0
+  },
+  {
+   "level_0": "ciciot2023",
+   "label_family": "DoS",
+   "capture_family": "DoS",
+   "0/NA": 7217,
+   "1": 841086,
+   "2+": 0
+  },
+  {
+   "level_0": "iiot2025",
+   "label_family": "DDOS",
+   "capture_family": "DDoS",
+   "0/NA": 443,
+   "1": 0,
+   "2+": 510185
+  },
+  {
+   "level_0": "iiot2025",
+   "label_family": "DOS",
+   "capture_family": "DDoS",
+   "0/NA": 0,
+   "1": 538,
+   "2+": 0
+  },
+  {
+   "level_0": "iiot2025",
+   "label_family": "DOS",
+   "capture_family": "DoS",
+   "0/NA": 571,
+   "1": 697301,
+   "2+": 0
+  }
+ ],
+ "role_boundary_leakage": {
+  "chains": 11,
+  "chains_spanning_roles": 11,
+  "recordings_read": 283,
+  "recordings_starting_mid_chain": 204,
+  "buffer_s": 11.0,
+  "kept_feature_max_window_s": 10,
+  "records_in_buffer": {
+   "cal": 40722,
+   "dev_unknown": 1384,
+   "train": 80895,
+   "val": 30094
+  },
+  "records_stored_in_another_recordings_file": [
+   {
+    "capture": "Benign_Final",
+    "piece": "BenignTraffic.pcap",
+    "n": 11162
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation.pcap",
+    "n": 7036
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation1.pcap",
+    "n": 18344
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation10.pcap",
+    "n": 13391
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation11.pcap",
+    "n": 4243
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation2.pcap",
+    "n": 11345
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation5.pcap",
+    "n": 5366
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation6.pcap",
+    "n": 10852
+   },
+   {
+    "capture": "DDoS-ACK_Fragmentation",
+    "piece": "DDoS-ACK_Fragmentation7.pcap",
+    "n": 6183
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood.pcap",
+    "n": 1501
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood1.pcap",
+    "n": 519
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood10.pcap",
+    "n": 1242
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood11.pcap",
+    "n": 1726
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood12.pcap",
+    "n": 1203
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood15.pcap",
+    "n": 867
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood16.pcap",
+    "n": 1434
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood17.pcap",
+    "n": 506
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood2.pcap",
+    "n": 341
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood20.pcap",
+    "n": 1392
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood21.pcap",
+    "n": 1719
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood22.pcap",
+    "n": 825
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood25.pcap",
+    "n": 685
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood5.pcap",
+    "n": 623
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood6.pcap",
+    "n": 1046
+   },
+   {
+    "capture": "DDoS-ICMP_Flood",
+    "piece": "DDoS-ICMP_Flood7.pcap",
+    "n": 284
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation.pcap",
+    "n": 6243
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation1.pcap",
+    "n": 15120
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation10.pcap",
+    "n": 7194
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation11.pcap",
+    "n": 3074
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation12.pcap",
+    "n": 15175
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation15.pcap",
+    "n": 3427
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation16.pcap",
+    "n": 8346
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation2.pcap",
+    "n": 3967
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation5.pcap",
+    "n": 6202
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation6.pcap",
+    "n": 1020
+   },
+   {
+    "capture": "DDoS-ICMP_Fragmentation",
+    "piece": "DDoS-ICMP_Fragmentation7.pcap",
+    "n": 8523
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood.pcap",
+    "n": 1164
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood1.pcap",
+    "n": 792
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood10.pcap",
+    "n": 1323
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood11.pcap",
+    "n": 985
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood12.pcap",
+    "n": 663
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood2.pcap",
+    "n": 1505
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood5.pcap",
+    "n": 982
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood6.pcap",
+    "n": 1363
+   },
+   {
+    "capture": "DDoS-PSHACK_Flood",
+    "piece": "DDoS-PSHACK_Flood7.pcap",
+    "n": 1589
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood.pcap",
+    "n": 813
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood1.pcap",
+    "n": 599
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood10.pcap",
+    "n": 738
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood11.pcap",
+    "n": 1358
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood12.pcap",
+    "n": 987
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood2.pcap",
+    "n": 2704
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood5.pcap",
+    "n": 1010
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood6.pcap",
+    "n": 587
+   },
+   {
+    "capture": "DDoS-RSTFINFlood",
+    "piece": "DDoS-RSTFINFlood7.pcap",
+    "n": 789
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood.pcap",
+    "n": 715
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood1.pcap",
+    "n": 1380
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood10.pcap",
+    "n": 1209
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood11.pcap",
+    "n": 460
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood12.pcap",
+    "n": 697
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood2.pcap",
+    "n": 1110
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood5.pcap",
+    "n": 1166
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood6.pcap",
+    "n": 883
+   },
+   {
+    "capture": "DDoS-SYN_Flood",
+    "piece": "DDoS-SYN_Flood7.pcap",
+    "n": 935
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood.pcap",
+    "n": 1327
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood1.pcap",
+    "n": 967
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood10.pcap",
+    "n": 1010
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood11.pcap",
+    "n": 2270
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood12.pcap",
+    "n": 951
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood15.pcap",
+    "n": 1050
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood16.pcap",
+    "n": 1342
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood2.pcap",
+    "n": 1384
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood5.pcap",
+    "n": 1267
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood6.pcap",
+    "n": 2417
+   },
+   {
+    "capture": "DDoS-TCP_Flood",
+    "piece": "DDoS-TCP_Flood7.pcap",
+    "n": 1908
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood.pcap",
+    "n": 654
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood1.pcap",
+    "n": 1506
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood10.pcap",
+    "n": 902
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood11.pcap",
+    "n": 1154
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood12.pcap",
+    "n": 1364
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood15.pcap",
+    "n": 308
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood16.pcap",
+    "n": 1373
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood17.pcap",
+    "n": 790
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood2.pcap",
+    "n": 1027
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood5.pcap",
+    "n": 1216
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood6.pcap",
+    "n": 1584
+   },
+   {
+    "capture": "DDoS-UDP_Flood",
+    "piece": "DDoS-UDP_Flood7.pcap",
+    "n": 575
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation.pcap",
+    "n": 15521
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation1.pcap",
+    "n": 7362
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation10.pcap",
+    "n": 6555
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation11.pcap",
+    "n": 8730
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation2.pcap",
+    "n": 9848
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation5.pcap",
+    "n": 5060
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation6.pcap",
+    "n": 3989
+   },
+   {
+    "capture": "DDoS-UDP_Fragmentation",
+    "piece": "DDoS-UDP_Fragmentation7.pcap",
+    "n": 8932
+   },
+   {
+    "capture": "DoS-SYN_Flood",
+    "piece": "DoS-SYN_Flood.pcap",
+    "n": 729
+   },
+   {
+    "capture": "DoS-SYN_Flood",
+    "piece": "DoS-SYN_Flood1.pcap",
+    "n": 2004
+   },
+   {
+    "capture": "DoS-SYN_Flood",
+    "piece": "DoS-SYN_Flood2.pcap",
+    "n": 1937
+   },
+   {
+    "capture": "DoS-SYN_Flood",
+    "piece": "DoS-SYN_Flood5.pcap",
+    "n": 616
+   },
+   {
+    "capture": "DoS-SYN_Flood",
+    "piece": "DoS-SYN_Flood6.pcap",
+    "n": 1297
+   },
+   {
+    "capture": "DoS-TCP_Flood",
+    "piece": "DoS-TCP_Flood.pcap",
+    "n": 683
+   },
+   {
+    "capture": "DoS-TCP_Flood",
+    "piece": "DoS-TCP_Flood1.pcap",
+    "n": 919
+   },
+   {
+    "capture": "DoS-TCP_Flood",
+    "piece": "DoS-TCP_Flood2.pcap",
+    "n": 554
+   },
+   {
+    "capture": "DoS-TCP_Flood",
+    "piece": "DoS-TCP_Flood5.pcap",
+    "n": 758
+   },
+   {
+    "capture": "DoS-TCP_Flood",
+    "piece": "DoS-TCP_Flood6.pcap",
+    "n": 1345
+   },
+   {
+    "capture": "DoS-TCP_Flood",
+    "piece": "DoS-TCP_Flood7.pcap",
+    "n": 1631
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood.pcap",
+    "n": 766
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood1.pcap",
+    "n": 2628
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood10.pcap",
+    "n": 726
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood11.pcap",
+    "n": 1149
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood12.pcap",
+    "n": 1623
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood15.pcap",
+    "n": 1917
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood2.pcap",
+    "n": 2391
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood5.pcap",
+    "n": 1005
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood6.pcap",
+    "n": 1448
+   },
+   {
+    "capture": "DoS-UDP_Flood",
+    "piece": "DoS-UDP_Flood7.pcap",
+    "n": 1632
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood.pcap",
+    "n": 1430
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood1.pcap",
+    "n": 4534
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood10.pcap",
+    "n": 2687
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood11.pcap",
+    "n": 1581
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood12.pcap",
+    "n": 4360
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood15.pcap",
+    "n": 1523
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood16.pcap",
+    "n": 3901
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood17.pcap",
+    "n": 1487
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood2.pcap",
+    "n": 1148
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood20.pcap",
+    "n": 3253
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood21.pcap",
+    "n": 655
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood22.pcap",
+    "n": 4859
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood25.pcap",
+    "n": 2759
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood26.pcap",
+    "n": 363
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood27.pcap",
+    "n": 5205
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood5.pcap",
+    "n": 1263
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood6.pcap",
+    "n": 3693
+   },
+   {
+    "capture": "Mirai-greeth_flood",
+    "piece": "Mirai-greeth_flood7.pcap",
+    "n": 2180
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood.pcap",
+    "n": 3115
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood1.pcap",
+    "n": 2701
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood10.pcap",
+    "n": 3156
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood11.pcap",
+    "n": 2380
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood12.pcap",
+    "n": 3657
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood15.pcap",
+    "n": 3130
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood16.pcap",
+    "n": 2759
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood17.pcap",
+    "n": 2635
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood2.pcap",
+    "n": 974
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood20.pcap",
+    "n": 2778
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood5.pcap",
+    "n": 2780
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood6.pcap",
+    "n": 7523
+   },
+   {
+    "capture": "Mirai-greip_flood",
+    "piece": "Mirai-greip_flood7.pcap",
+    "n": 9477
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain.pcap",
+    "n": 13690
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain1.pcap",
+    "n": 894
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain10.pcap",
+    "n": 328
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain11.pcap",
+    "n": 371
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain12.pcap",
+    "n": 642
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain15.pcap",
+    "n": 6426
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain16.pcap",
+    "n": 413
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain17.pcap",
+    "n": 589
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain2.pcap",
+    "n": 636
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain20.pcap",
+    "n": 4843
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain21.pcap",
+    "n": 3747
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain5.pcap",
+    "n": 1522
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain6.pcap",
+    "n": 703
+   },
+   {
+    "capture": "Mirai-udpplain",
+    "piece": "Mirai-udpplain7.pcap",
+    "n": 1676
+   }
+  ],
+  "note_reserved": "the 11,162-type spill-over rows of a reserved segment, if listed above, were read for identifiers/labels only (no feature values) and are excluded",
+  "reasoning": "IoT-PRISM carries extractor state along a chain; chains run across captures of different roles. chain_drift and history_dependent features are excluded; the kept features look back at most 10 s (lookahead features removed), so only records in the first 10 s of a recording can contain traffic of the preceding recording. Those records (first 11 s of every recording) are excluded from every CICIoT2023 role and from the rehearsal sets."
+ },
+ "execution": {
+  "fixed_config": {
+   "rho": 0.05,
+   "scenario": "noniid_drift",
+   "class_balance": true,
+   "hidden": [
+    32
+   ],
+   "xi": 0.2,
+   "exponent": 1.0,
+   "score_mode": "prototype"
+  },
+  "arms": {
+   "A0_SC": [
+    "--ablation",
+    "sample-count",
+    "--clip-mode",
+    "median",
+    "--shift-mode",
+    "off"
+   ],
+   "A1_Q": [
+    "--ablation",
+    "no-consistency",
+    "--clip-mode",
+    "median",
+    "--shift-mode",
+    "off"
+   ],
+   "A2_C_avg": [
+    "--ablation",
+    "no-quality",
+    "--clip-mode",
+    "median",
+    "--shift-mode",
+    "off"
+   ],
+   "A3_C_GM": [
+    "--ablation",
+    "no-quality",
+    "--clip-mode",
+    "median",
+    "--reference-mode",
+    "geomedian_ema",
+    "--shift-mode",
+    "off"
+   ],
+   "A4_QC_avg": [
+    "--ablation",
+    "full",
+    "--clip-mode",
+    "median",
+    "--shift-mode",
+    "off"
+   ],
+   "A5_V2": [
+    "--ablation",
+    "full",
+    "--clip-mode",
+    "median",
+    "--reference-mode",
+    "geomedian_ema",
+    "--shift-mode",
+    "off"
+   ],
+   "B1_GM_orig": [
+    "--ablation",
+    "sample-count",
+    "--shift-mode",
+    "off",
+    "--aggregator",
+    "geomedian"
+   ]
+  },
+  "scenarios": {
+   "rev_x1_K4": {
+    "clients": 4,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-1"
+    ],
+    "attack": true,
+    "attackers": 1
+   },
+   "rev_x3_K4": {
+    "clients": 4,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-3"
+    ],
+    "attack": true,
+    "attackers": 1
+   },
+   "rev_x5_K4": {
+    "clients": 4,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-5"
+    ],
+    "attack": true,
+    "attackers": 1
+   },
+   "att1of8_x3": {
+    "clients": 8,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-3",
+     "--attack-clients",
+     "1"
+    ],
+    "attack": true,
+    "attackers": 1
+   },
+   "att2of8_x3": {
+    "clients": 8,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-3",
+     "--attack-clients",
+     "2"
+    ],
+    "attack": true,
+    "attackers": 2
+   },
+   "att3of8_x3": {
+    "clients": 8,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-3",
+     "--attack-clients",
+     "3"
+    ],
+    "attack": true,
+    "attackers": 3
+   },
+   "att4of8_x3": {
+    "clients": 8,
+    "rounds": 8,
+    "steps": 15,
+    "flags": [
+     "--update-scale",
+     "-3",
+     "--attack-clients",
+     "4"
+    ],
+    "attack": true,
+    "attackers": 4
+   },
+   "clean_K4_8x60": {
+    "clients": 4,
+    "rounds": 8,
+    "steps": 60,
+    "flags": [],
+    "attack": false,
+    "attackers": 0
+   }
+  },
+  "schema": "configs/feature_schema_phase9_prism.json",
+  "data_args": [
+   "--prepared-cache",
+   "data_manifests/phase9_prism_cache",
+   "--manifest",
+   "data_manifests/phase9_prism_cache/manifest.csv",
+   "--development",
+   "--schema",
+   "configs/feature_schema_phase9_prism.json"
+  ],
+  "modes": {
+   "rehearsal": {
+    "purpose": "DEVELOPMENT ONLY (F3): CICIoT2023 validation-role stand-in sets; not evidence",
+    "seeds": [
+     42,
+     43
+    ],
+    "output_dir": "runs/phase9/rehearsal",
+    "eval_frames": {
+     "primary_behaviour": "runs/phase9/rehearsal_eval_primary_behaviour.pkl",
+     "sens_concordant": "runs/phase9/rehearsal_eval_sens_concordant.pkl"
+    }
+   },
+   "main": {
+    "purpose": "F4, locked until configs/PHASE9_F4_APPROVAL.json names this plan's SHA-256",
+    "seeds": [
+     3000,
+     3001,
+     3002,
+     3003,
+     3004,
+     3005,
+     3006,
+     3007,
+     3008,
+     3009,
+     3010,
+     3011,
+     3012,
+     3013,
+     3014,
+     3015,
+     3016,
+     3017,
+     3018,
+     3019,
+     3020,
+     3021,
+     3022,
+     3023,
+     3024,
+     3025,
+     3026,
+     3027,
+     3028,
+     3029,
+     3030,
+     3031,
+     3032,
+     3033,
+     3034,
+     3035,
+     3036,
+     3037,
+     3038,
+     3039,
+     3040,
+     3041,
+     3042,
+     3043,
+     3044,
+     3045,
+     3046,
+     3047,
+     3048,
+     3049,
+     3050,
+     3051,
+     3052,
+     3053,
+     3054,
+     3055,
+     3056,
+     3057,
+     3058,
+     3059,
+     3060,
+     3061,
+     3062,
+     3063,
+     3064,
+     3065,
+     3066,
+     3067,
+     3068,
+     3069,
+     3070,
+     3071,
+     3072,
+     3073,
+     3074,
+     3075,
+     3076,
+     3077,
+     3078,
+     3079
+    ],
+    "output_dir": "runs/phase9/main",
+    "eval_manifests": {
+     "primary_behaviour": "data_manifests/phase9/iiot2025_test_sample_primary_behaviour.csv.gz",
+     "sens_concordant": "data_manifests/phase9/iiot2025_test_sample_sens_concordant.csv.gz"
+    },
+    "eval_frames": {
+     "primary_behaviour": "built at F4",
+     "sens_concordant": "built at F4"
+    }
+   }
+  },
+  "analysis": "scripts/phase9_analyse.py <endpoints_primary_behaviour.csv> <out> --clusters runs/phase9_f1/iiot2025_capture_clusters.csv; the sensitivity sample is analysed with the same call",
+  "note": "Arms run under the engine's --development flag: test-role rows are never loaded by train_federated; the engine's own metrics are not endpoints."
+ },
+ "freeze": {
+  "code_sha256": {
+   "scripts/phase9_run.py": "8d63c35bdb3915469e40239975863437352b7a71aa6810895d0e07e15dcf4e56",
+   "scripts/phase9_analyse.py": "741a3c49ea48fd62eff8783fc540d5a9b23936b79d0aa40d462f1811be057558",
+   "scripts/phase9_prepare.py": "0f310a297b6122a8412b12e0a304fb3b6994de20380235e1f3adae437b9dcd61",
+   "scripts/phase9_build_plan_a1.py": "bf537ea7ff2ce8f81e9320822b4124355e332f699f0953d8074c78390dbbcf06",
+   "scripts/train_federated.py": "1faa91692d50ff7be8958acc456e6ee753c1760f840bcf19acf07a60cd932ffc",
+   "fedopenid/simulation.py": "3a2ed14237416bc49449329789b6494503750b04508f0bc0127a367aad7a8107",
+   "fedopenid/aggregation.py": "469248c9cfda379e490f6a2bdf535c9f5643f108154539b2e011e26ace15af38",
+   "fedopenid/model.py": "ee2da01151ca164d921ba4e2d70f0dda1a46384571ece5da911158a1a9417d15",
+   "fedopenid/preprocessing.py": "540e406a29595a23b1ab2b77b8c3ff790d0df62ff5a8f31f6368204a78b5a092",
+   "fedopenid/artifacts.py": "5ba1ac4ebe52e0f53cba533b56e6319d6b97998085dc157cb62c9f1607f50f6e",
+   "fedopenid/scoring.py": "46c87933a3c3668f8d95ee3b2c1e52ce61438a925416aae410fac67472e98dfc",
+   "fedopenid/allocation.py": "cac7907c30f8a401804dd48ac9e8729df8d05d3ba2eae5e3fc72a1a5ed91def3",
+   "fedopenid/data/ciciot2023.py": "05f806bc5966d58c10cfed24567f7fc6a737ca194cf15c08fc98a187201741aa"
+  },
+  "data_sha256": {
+   "configs/feature_schema_phase9_prism.json": "1a4512fb489d2a08e07adb54861c3f44ba32cb4988d0c6f7d2fa70dcb4f084ba",
+   "data_manifests/phase9_prism_cache/manifest.csv": "0b4e63c135f43fda13aa9d00bbd539060fd94a7eda1fd7239a9b00b90e95b26c",
+   "data_manifests/phase9_prism_cache/known_roles.pkl": "6ddf06489ed356e3c944ea4e7268c9cf6e81fd1c0cfd840256c3a3666a39bec2",
+   "data_manifests/phase9_prism_cache/cache_metadata.json": "710d1a0bf86b2c88f53e237d2dc3f1cebd83779b288e827a9f55d9e5f120568a",
+   "data_manifests/phase9/iiot2025_test_sample_primary_behaviour.csv.gz": "192d68bf17efdfbc8eea6cdee9f5be1e0cb5a17e853a7732095fcb0983edf95a",
+   "data_manifests/phase9/iiot2025_test_sample_sens_concordant.csv.gz": "e5fadff83457cce5babcaad071cd4147d8b8bdaefe3fd6993ebabfae3df5ca50",
+   "runs/phase9/rehearsal_eval_primary_behaviour.pkl": "62e50406b312df5cf09f14c756268c920f42f349c99f71a18fe26e9e9bc4c07d",
+   "runs/phase9/rehearsal_eval_sens_concordant.pkl": "e828a159e0169f533ff15fad16f378e624369d7cb8962bd7f351a0dd9baf25f6",
+   "runs/phase9_f1/iiot2025_capture_clusters.csv": "90647db89eb2e0a3821de6d1db2bb2482780fb2bb20acc3c77bb4aafe50c117c"
+  }
+ }
+}
